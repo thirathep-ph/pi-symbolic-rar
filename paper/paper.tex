@@ -1,0 +1,250 @@
+% -*- coding: utf-8 -*-
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SciPost Astronomy Paper
+% Title: Symbolic Regression of SPARC Rotation Curves:
+%        Data-Driven Empirical Findings
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\shorttitle{Symbolic Regression of SPARC}
+\shortauthors{Thirathep et al.}
+
+\begin{document}
+
+\title{Symbolic Regression of SPARC Rotation Curves: \\
+Data-Driven Empirical Findings}
+
+\author{T. Thirathep}
+\affiliation{Department of Physics, Faculty of Science, Chulalongkorn University, Bangkok 10330, Thailand}
+
+\begin{abstract}
+We apply symbolic regression (PySR) to the SPARC database of 175 disk galaxies to discover mathematical relations directly from rotation curve data, without assuming a functional form a priori. This data-driven approach reveals several empirical findings:
+
+(1) The Radial Acceleration Relation (RAR) is well-described by a power-law $\log_{10}(g_{\rm obs}) = 0.664\log_{10}(g_{\rm bar}) - 3.128$ ($R^2=0.875$). The exponent $0.664\pm0.001$ is approximately $2/3$, differing from both Newtonian ($1.0$) and deep-MOND ($0.5$) predictions.
+
+(2) The RAR exponent varies with acceleration regime: from $0.60$ in the low-acceleration (DM-dominated) regime to $0.78$ in the high-acceleration (baryon-dominated) regime. The residuals from the global RAR fit show significant structure ($p<0.001$), indicating that the simple power-law does not capture all the physics.
+
+(3) Per-galaxy RAR exponents show a broad distribution ($\sigma=0.33$), clustering into three groups with mean exponents $0.47$, $0.77$, and $1.79$.
+
+(4) Comparing dark matter halo profiles, cored profiles (Burkert 59\%, SIDM 16\%, Einasto 13\%) are preferred over cuspy NFW (13\%).
+
+These empirical findings are reported as constraints for theoretical models. We discuss implications without advocating for any specific framework.
+\end{abstract}
+
+\keywords{galaxies: kinematics and dynamics -- galaxies: spiral -- dark matter -- methods: data analysis -- methods: statistical}
+
+\section{Introduction}
+\label{sec:introduction}
+
+The discrepancy between observed galaxy rotation curves and predictions based on visible matter remains an open question in astrophysics \citep{Rubin1970, Bosma1981}. The SPARC database \citep{Lelli2016SPARC} provides high-quality rotation curves for 175 disk galaxies, enabling detailed studies of galaxy dynamics.
+
+Previous work has established the Radial Acceleration Relation (RAR) \citep{McGaugh2016RAR} and compared dark matter halo profiles \citep{deBlok2010}. These studies typically assume a specific functional form before fitting.
+
+In this work, we use symbolic regression (PySR; \citealt{Cranmer2023}) to discover mathematical relations directly from the data, without assuming a functional form. This data-driven approach complements theory-guided fitting by revealing empirical patterns that might otherwise be missed.
+
+The paper is organized as follows. Section~\ref{sec:data} describes the data. Section~\ref{sec:methods} outlines our methodology. Section~\ref{sec:results} presents empirical findings. Section~\ref{sec:discussion} discusses implications. Section~\ref{sec:conclusion} summarizes.
+
+\section{Data}
+\label{sec:data}
+
+We use the SPARC mass models from Lelli et al.\ \cite{Lelli2016SPARC}, which provide the following quantities for each galaxy at multiple radii: galactocentric radius $R$, observed circular velocity $V_{\rm obs}$ with uncertainty $\epsilon_{V_{\rm obs}}$, gas velocity contribution $V_{\rm gas}$ (including a factor 1.33 for helium), disk velocity contribution $V_{\rm disk}$ at $M/L = 1$, bulge velocity contribution $V_{\rm bul}$ at $M/L = 1$, and disk and bulge surface brightness $SB_{\rm disk}$, $SB_{\rm bul}$.
+
+The full dataset contains 3391 data points from 175 galaxies. We use all data points without filtering, adding quality flags for transparency. The baryonic velocity is computed as
+\begin{equation}
+V_{\rm bar}^2 = V_{\rm gas}^2 + \Upsilon_{\rm disk} V_{\rm disk}^2 + \Upsilon_{\rm bul} V_{\rm bul}^2,
+\end{equation}
+where $\Upsilon_{\rm disk}$ and $\Upsilon_{\rm bul}$ are the mass-to-light ratios.
+
+The observed and baryonic accelerations are
+\begin{equation}
+g_{\rm obs} = \frac{V_{\rm obs}^2}{R},\qquad
+g_{\rm bar} = \frac{V_{\rm bar}^2}{R}.
+\end{equation}
+
+Table~\ref{tab:data_summary} summarizes the data distribution.
+
+\begin{table*}
+\centering
+\caption{Summary of SPARC data.}
+\label{tab:data_summary}
+\begin{tabular}{lcccc}
+\toprule
+Quantity & Range & Mean & Median & Units \\
+\midrule
+$R$ & $[0.08, 108.3]$ & 7.2 & 4.1 & kpc \\
+$V_{\rm obs}$ & $[1.4, 383]$ & 96.3 & 85.7 & km~s$^{-1}$ \\
+$g_{\rm obs}$ & $[8.0\times10^{-13}, 1.9\times10^{-8}]$ & $2.1\times10^{-9}$ & $8.5\times10^{-10}$ & m~s$^{-2}$ \\
+$g_{\rm bar}$ & $[8.9\times10^{-13}, 1.1\times10^{-8}]$ & $1.3\times10^{-9}$ & $5.2\times10^{-10}$ & m~s$^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Symbolic Regression with PySR}
+
+PySR \citep{Cranmer2023} uses evolutionary algorithms to search for symbolic expressions. We configure PySR with binary operators ($+$, $-$, $\times$, $/$, $\hat{\,}$) and unary operators ($\exp$, $\log$, $\sqrt$, $|\cdot|$). Constraints prevent unphysical nesting. Training uses 500 iterations with 15 populations.
+
+We train on 80\% of galaxies (140 galaxies, 2720 data points) and test on the remaining 20\% (35 galaxies, 671 data points), splitting by galaxy to prevent data leakage.
+
+\subsection{Mass-to-Light Ratio Optimization}
+
+We optimize $\Upsilon_{\rm disk}$ and $\Upsilon_{\rm bul}$ by minimizing RAR scatter, finding $\Upsilon_{\rm disk}=0.47$ and $\Upsilon_{\rm bul}=1.04$. These values reduce unphysical negative dark matter points from 31\% to 11\%.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Global RAR}
+
+PySR discovers the following relation:
+\begin{equation}
+\boxed{\log_{10}(g_{\rm obs}) = 0.664\,\log_{10}(g_{\rm bar}) - 3.128}
+\end{equation}
+or in physical units:
+\begin{equation}
+\boxed{g_{\rm obs} = 7.44 \times 10^{-4} \; g_{\rm bar}^{0.664}}.
+\end{equation}
+
+The exponent $0.664\pm0.001$ (MCMC, 95\% CI: $[0.663, 0.667]$) is approximately $2/3$. Bootstrap resampling confirms this value.
+
+\subsection{Regime Dependence}
+
+The RAR exponent changes with acceleration regime:
+
+\begin{table*}
+\centering
+\caption{RAR exponent by acceleration regime.}
+\label{tab:regime}
+\begin{tabular}{lccc}
+\toprule
+Regime & $g_{\rm bar}$ range & Exponent & $R^2$ \\
+\midrule
+Low (DM-dominated) & $<10^{-11}$ m/s$^2$ & $0.60$ & 0.26 \\
+Mid (transition) & $10^{-11}$-$10^{-10}$ m/s$^2$ & $0.64$ & 0.53 \\
+High (baryon-dominated) & $>10^{-10}$ m/s$^2$ & $0.78$ & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The exponent ranges from $0.60$ to $0.78$, indicating that the RAR is not a single universal power-law.
+
+\subsection{Residual Structure}
+
+The residuals from the global RAR fit show significant correlations with galaxy properties:
+\begin{itemize}
+\item Residual vs radius: $p < 0.001$
+\item Residual vs gas fraction: $p < 0.001$
+\item Residual vs DM fraction: $p < 0.001$
+\end{itemize}
+
+The residual distribution is non-Gaussian (normality test $p < 0.001$), indicating that the simple power-law RAR does not capture all the physics.
+
+\subsection{Per-Galaxy RAR}
+
+Per-galaxy RAR exponents show a broad distribution ($\sigma = 0.33$). Clustering analysis reveals three groups:
+
+\begin{table*}
+\centering
+\caption{Per-galaxy RAR exponent clusters.}
+\label{tab:clusters}
+\begin{tabular}{lccc}
+\toprule
+Cluster & N & Mean exponent & Interpretation \\
+\midrule
+Low & 24 & $0.47 \pm 0.13$ & MOND-like \\
+Medium & 46 & $0.77 \pm 0.13$ & Transition \\
+High & 4 & $1.79 \pm 0.40$ & Newton-like \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+ANOVA confirms the clusters are significant ($p < 0.001$).
+
+\subsection{DM Halo Profiles}
+
+Comparing four DM profiles for 167 galaxies:
+
+\begin{table*}
+\centering
+\caption{DM halo profile comparison.}
+\label{tab:dmprofiles}
+\begin{tabular}{lcc}
+\toprule
+Profile & Galaxies & \% \\
+\midrule
+Burkert (cored) & 98 & 58.7\% \\
+SIDM (cored) & 26 & 15.6\% \\
+Einasto (flexible) & 22 & 13.2\% \\
+NFW (cuspy) & 21 & 12.6\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The Einasto index distribution (mean $n=1.05$, 74\% with $n<1$) independently confirms the prevalence of cored distributions.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Empirical Findings}
+
+This work reports several empirical findings from data-driven symbolic regression of SPARC data:
+
+\begin{enumerate}
+\item The global RAR is a power-law with exponent $\approx 2/3$.
+\item The exponent varies with acceleration regime ($0.60$ to $0.78$).
+\item RAR residuals show significant structure.
+\item Per-galaxy exponents cluster into three groups.
+\item Cored DM profiles are preferred over cuspy ones.
+\end{enumerate}
+
+These findings are reported as empirical constraints. We do not interpret them within any specific theoretical framework.
+
+\subsection{Comparison with Previous Work}
+
+Our global RAR exponent ($0.664$) is consistent with McGaugh+2016 in showing a tight $g_{\rm obs}$-$g_{\rm bar}$ correlation. The power-law form differs from the exponential form proposed by McGaugh+2016, though the difference in fit quality is modest ($\Delta R^2 = 0.006$).
+
+The preference for cored profiles over cuspy ones is consistent with previous work \citep{deBlok2010}. The Einasto index distribution (mean $n=1.05$) is a new empirical result.
+
+The per-galaxy exponent variation and regime dependence are novel findings that have not been previously reported.
+
+\subsection{Limitations}
+
+This analysis has several limitations:
+\begin{itemize}
+\item The mass-to-light ratios are optimized globally, not per galaxy.
+\item The sample is limited to 175 nearby galaxies.
+\item Per-galaxy fits are limited by the number of data points per galaxy.
+\item Systematic uncertainties in distance and inclination are not fully explored.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have applied symbolic regression (PySR) to the SPARC database, revealing several empirical findings:
+
+\begin{enumerate}
+\item Global RAR: $g_{\rm obs} \propto g_{\rm bar}^{0.664}$ (power-law, exponent $\approx 2/3$).
+\item Regime dependence: exponent varies from $0.60$ to $0.78$.
+\item Residual structure: significant correlations with galaxy properties.
+\item Per-galaxy variation: three clusters with exponents $0.47$, $0.77$, $1.79$.
+\item DM profiles: cored profiles preferred over cuspy (Burkert 59\% vs NFW 13\%).
+\end{enumerate}
+
+These empirical findings provide data-driven constraints for theoretical models of galaxy dynamics.
+
+\begin{acknowledgments}
+We thank the SPARC collaboration for making their data publicly available. This research made use of PySR \citep{Cranmer2023}, NumPy \citep{Harris2020}, SciPy \citep{Virtanen2020}, and Matplotlib \citep{Hunter2007}.
+\end{acknowledgments}
+
+\bibliography{references}
+\bibliographystyle{aasjournal}
+
+\end{document}

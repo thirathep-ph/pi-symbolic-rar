@@ -1,0 +1,29 @@
+{
+  "per_galaxy": {
+    "n_galaxies": 74,
+    "mean_exponent": 0.7287163682627851,
+    "std_exponent": 0.3260390935435306,
+    "min_exponent": 0.2000326124301512,
+    "max_exponent": 2.321207372955322
+  },
+  "clusters": {
+    "cluster_0": {
+      "n": 24,
+      "mean_exp": 0.4711495072395094
+    },
+    "cluster_1": {
+      "n": 46,
+      "mean_exp": 0.7705232054570462
+    },
+    "cluster_2": {
+      "n": 4,
+      "mean_exp": 1.7933389066684355
+    }
+  },
+  "radial_variation": {
+    "inner_mean": 0.5824915997083353,
+    "outer_mean": 0.6247291587126323,
+    "p_value": 0.6206294170901323
+  },
+  "conclusion": "RAR exponent varies between galaxies"
+}

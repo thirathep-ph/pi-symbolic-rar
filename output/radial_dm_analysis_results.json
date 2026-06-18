@@ -1,0 +1,10 @@
+{
+  "radial_rar": {
+    "inner_mean": 0.49186269154446816,
+    "mid_mean": 0.4668421862361584,
+    "outer_mean": 0.6136219920648701
+  },
+  "rar_vs_dm": {
+    "n_galaxies": 74
+  }
+}

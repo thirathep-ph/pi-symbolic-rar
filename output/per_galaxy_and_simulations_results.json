@@ -1,0 +1,25 @@
+{
+  "per_galaxy": {
+    "n_galaxies": 171,
+    "mean_exponent": 0.6247326026923876,
+    "std_exponent": 0.5329803162955149,
+    "median_exponent": 0.6508851046545324
+  },
+  "simulations": {
+    "mond_exponent": 0.6783874245400747,
+    "lcdm_nfw_exponent": 0.6852188021306788,
+    "lcdm_burkert_exponent": 0.6852188021306788,
+    "sparc_exponent": 0.664
+  },
+  "particle_dm": {
+    "sidm": {
+      "sidm_cross_section": "0.1 - 10 cm^2/g"
+    },
+    "fuzzy_dm": {
+      "fuzzy_dm_mass": "10^-23 - 10^-22 eV"
+    },
+    "dm_baryon_coupling": {
+      "dm_baryon_coupling": "detected"
+    }
+  }
+}
