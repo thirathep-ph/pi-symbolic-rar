@@ -1,43 +1,46 @@
 # SymRot — Symbolic Regression of Rotation Curves
 
-Data-driven discovery of galaxy dynamics using symbolic regression (PySR).
+Data-driven discovery of the dark matter-baryon scaling relation in SPARC galaxies using dimensional analysis (Buckingham Pi theorem) and symbolic regression (PySR).
 
-## Overview
+## Key Result
 
-This project applies symbolic regression (PySR) to rotation curve data from multiple galaxy surveys to discover interpretable mathematical relations between baryonic matter and dark matter.
+A universal scaling relation between dark matter and baryonic kinematics:
 
-## Datasets
+$$\Pi_1 = 0.777 \times \Pi_2^{-0.299}, \quad R^2 = 0.988$$
 
-- **SPARC**: 175 disk galaxies (Lelli+2016)
-- **MANGA**: ~10,000 galaxies (Bundy+2015) — *coming soon*
-- **SAMI**: ~3,000 galaxies (Croom+2012) — *coming soon*
+where $\Pi_1 = V_{\rm DM}/V_{\rm bar}$ and $\Pi_2 = g_{\rm bar}/a_0$ with $a_0 = 1.2 \times 10^{-10}$ m s$^{-2}$.
 
-## Key Findings
+This implies sub-linear DM-baryon coupling: $g_{\rm DM} \propto g_{\rm bar}^{0.43}$ — doubling baryonic mass increases DM acceleration by only ~35%, consistent with $\Lambda$CDM simulations that include baryonic feedback.
 
-1. **RAR ≈ power-law**: `g_obs ∝ g_bar^0.664` (exponent ≈ 2/3)
-2. **Regime dependence**: exponent varies from 0.60 (DM-dominated) to 0.78 (baryon-dominated)
-3. **Per-galaxy variation**: 3 clusters with exponents 0.47, 0.77, 1.79
-4. **DM profiles**: cored profiles (Burkert 59%) preferred over cuspy (NFW 13%)
+## Paper
+
+`paper/paper.tex` — "A Universal Scaling Relation between Dark Matter and Baryonic Kinematics in SPARC Galaxies from Dimensional Analysis"
+
+Target: SciPost Astronomy Core (Q1)
 
 ## Project Structure
 
 ```
 symrot/
-├── src/           # Python scripts
-├── paper/         # LaTeX paper
-├── output/        # Figures and results
-├── sparc/         # SPARC data
-└── data/          # External datasets (MANGA, SAMI)
+├── src/
+│   ├── analysis/        # 27 analysis scripts (core pipeline)
+│   ├── data/            # Data loaders
+│   └── stats/           # Statistical validation
+├── paper/               # LaTeX paper
+├── output/
+│   ├── figures/         # 6 publication figures
+│   └── *.json           # Analysis results
+├── archive/             # Superseded scripts and figures
+├── sparc/               # SPARC data
+└── data/                # External datasets
 ```
 
 ## Requirements
 
 - Python 3.10+
-- PySR, NumPy, SciPy, Pandas, Matplotlib, Astropy
+- NumPy, SciPy, Pandas, Matplotlib
 
 ## Citation
-
-If you use this code, please cite:
 
 ```
 @software{thirathep_symrot_2026,

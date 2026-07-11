@@ -10,8 +10,8 @@ import seaborn as sns
 from pathlib import Path
 from scipy import stats
 import sys
-sys.path.insert(0, str(Path(__file__).parent))
-from data_loader import parse_mass_models, compute_derived_quantities
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from src.data.load_sparc import parse_mass_models, compute_derived_quantities
 
 A0 = 1.2e-10
 

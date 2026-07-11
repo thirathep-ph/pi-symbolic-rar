@@ -19,6 +19,84 @@ KPC_TO_M = 3.08567758128e19  # 1 kpc in meters
 KM_S_TO_M_S = 1000.0  # 1 km/s in m/s
 
 
+def parse_sparc_catalog(filepath: str) -> pd.DataFrame:
+    """
+    Parse the SPARC galaxy catalog .mrt file (SPARC_Lelli2016c.mrt).
+
+    Contains per-galaxy metadata: Hubble type T, distance, inclination,
+    luminosity, surface brightness, HI mass, Vflat, quality flag Q.
+
+    Columns parsed via whitespace split (tokens per line):
+        ID, T, D, e_D, f_D, Inc, e_Inc, L36, e_L36, Reff, SBeff,
+        Rdisk, SBdisk, MHI, RHI, Vflat, e_Vflat, Q, Ref
+    """
+    records = []
+    with open(filepath, 'r') as f:
+        lines = f.readlines()
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        # Skip header, notes, references
+        if (stripped.startswith('Title:') or stripped.startswith('Authors:') or
+            stripped.startswith('Table:') or stripped.startswith('====') or
+            stripped.startswith('Byte') or stripped.startswith('----') or
+            stripped.startswith('Note') or stripped.startswith('  |') or
+            stripped.startswith('   |') or '=' in stripped[:5] or
+            '---' in stripped[:5]):
+            continue
+        tokens = stripped.split()
+        # Data lines have 19 tokens; reference table entries are shorter
+        if len(tokens) < 18 or len(tokens) > 20:
+            continue
+        try:
+            galaxy = tokens[0]
+            T = int(tokens[1])
+            D = float(tokens[2])
+            e_D = float(tokens[3])
+            f_D = int(tokens[4])
+            Inc = float(tokens[5])
+            e_Inc = float(tokens[6])
+            L36 = float(tokens[7])
+            e_L36 = float(tokens[8])
+            Reff = float(tokens[9])
+            SBeff = float(tokens[10])
+            Rdisk = float(tokens[11])
+            SBdisk = float(tokens[12])
+            MHI = float(tokens[13])
+            RHI = float(tokens[14])
+            Vflat = float(tokens[15])
+            e_Vflat = float(tokens[16])
+            Q = int(tokens[17])
+            ref = ' '.join(tokens[18:]) if len(tokens) > 18 else ''
+
+            records.append({
+                'ID': galaxy, 'T': T, 'D': D, 'e_D': e_D, 'f_D': f_D,
+                'Inc': Inc, 'e_Inc': e_Inc, 'L36': L36, 'e_L36': e_L36,
+                'Reff': Reff, 'SBeff': SBeff, 'Rdisk': Rdisk, 'SBdisk': SBdisk,
+                'MHI': MHI, 'RHI': RHI, 'Vflat': Vflat, 'e_Vflat': e_Vflat,
+                'Q': Q, 'Ref': ref,
+            })
+        except (ValueError, IndexError):
+            continue
+
+    df = pd.DataFrame(records)
+
+    def t_to_class(t):
+        if t < 0:
+            return 'unknown'
+        elif t <= 2:
+            return 'early'
+        elif t <= 6:
+            return 'intermediate'
+        else:
+            return 'late'
+    df['class'] = df['T'].apply(t_to_class)
+    print(f"Catalog: {len(df)} galaxies ({df['class'].value_counts().to_dict()})")
+    return df
+
+
 def parse_mass_models(filepath: str) -> pd.DataFrame:
     """
     Parse the SPARC mass models .mrt file.
@@ -338,6 +416,49 @@ def load_sparc_data(mass_models_path: str,
     print("=" * 60)
     
     return df, summary
+
+
+A0 = 1.2e-10  # MOND acceleration scale, m/s^2
+
+
+def compute_pi_groups(df: pd.DataFrame) -> pd.DataFrame:
+    """Compute dimensionless Pi groups from SPARC data.
+
+    Pi1 = V_DM / V_bar
+    Pi2 = g_bar / a0  (a0 = 1.2e-10 m/s^2)
+    """
+    result = df.copy()
+    Vdm = result['Vdm'].values
+    Vb = result['Vbar'].values
+    g_bar = result['g_bar'].values
+
+    result['Pi1'] = np.where((Vdm > 0) & (Vb > 0), Vdm / Vb, np.nan)
+    result['Pi2'] = g_bar / A0
+    return result
+
+
+def load_sparc_with_metadata(mass_models_path: str,
+                              catalog_path: str,
+                              ml_disk: float = 0.47,
+                              ml_bul: float = 1.04) -> pd.DataFrame:
+    """Load SPARC data, compute Pi groups, and join catalog metadata.
+
+    Returns per-ring DataFrame with Pi1, Pi2, T-type, Q, Vflat, etc.
+    """
+    df = parse_mass_models(mass_models_path)
+    df = compute_derived_quantities(df, ml_disk=ml_disk, ml_bul=ml_bul)
+    # Keep only points with valid Vdm
+    df = df[df['Vdm'].notna() & (df['Vdm'] > 0)].copy()
+    df = compute_pi_groups(df)
+    # Remove inf/nan
+    df = df[(df['Pi1'] > 0) & (df['Pi2'] > 0) & np.isfinite(df['Pi1']) & np.isfinite(df['Pi2'])]
+    # Join catalog metadata
+    catalog = parse_sparc_catalog(catalog_path)
+    df = df.merge(catalog[['ID', 'T', 'class', 'Q', 'Vflat', 'e_Vflat',
+                           'L36', 'MHI', 'Inc', 'Reff', 'Rdisk']],
+                  on='ID', how='left')
+    print(f"Loaded {len(df)} points from {df['ID'].nunique()} galaxies with metadata")
+    return df
 
 
 if __name__ == '__main__':

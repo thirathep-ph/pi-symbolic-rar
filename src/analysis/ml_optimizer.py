@@ -20,8 +20,8 @@ from scipy.optimize import minimize
 import sys
 import time
 
-sys.path.insert(0, str(Path(__file__).parent))
-from data_loader import load_sparc_data, compute_derived_quantities, parse_mass_models
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from src.data.load_sparc import load_sparc_data, compute_derived_quantities, parse_mass_models
 
 # Physical constants
 KPC_TO_M = 3.08567758128e19

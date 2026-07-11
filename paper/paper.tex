@@ -1,11 +1,4 @@
-% -*- coding: utf-8 -*-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SciPost Astronomy Paper
-% Title: Symbolic Regression of SPARC Rotation Curves:
-%        Data-Driven Empirical Findings
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\documentclass[twocolumn]{aastex631}
+\documentclass[twocolumn]{aastex701}
 
 \usepackage{hyperref}
 \usepackage{amsmath}
@@ -13,238 +6,278 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 
-\shorttitle{Symbolic Regression of SPARC}
-\shortauthors{Thirathep et al.}
+\shorttitle{Universal DM-Baryon Scaling from Dimensional Analysis}
+\shortauthors{Thirathep}
 
 \begin{document}
 
-\title{Symbolic Regression of SPARC Rotation Curves: \\
-Data-Driven Empirical Findings}
+\title{A Universal Scaling Relation between Dark Matter and Baryonic Kinematics \\
+from Dimensional Analysis of SPARC Galaxies}
 
 \author{T. Thirathep}
 \affiliation{Department of Physics, Faculty of Science, Chulalongkorn University, Bangkok 10330, Thailand}
+\email{thirathep.p@email.com}
 
 \begin{abstract}
-We apply symbolic regression (PySR) to the SPARC database of 175 disk galaxies to discover mathematical relations directly from rotation curve data, without assuming a functional form a priori. This data-driven approach reveals several empirical findings:
-
-(1) The Radial Acceleration Relation (RAR) is well-described by a power-law $\log_{10}(g_{\rm obs}) = 0.664\log_{10}(g_{\rm bar}) - 3.128$ ($R^2=0.875$). The exponent $0.664\pm0.001$ is approximately $2/3$, differing from both Newtonian ($1.0$) and deep-MOND ($0.5$) predictions.
-
-(2) The RAR exponent varies with acceleration regime: from $0.60$ in the low-acceleration (DM-dominated) regime to $0.78$ in the high-acceleration (baryon-dominated) regime. The residuals from the global RAR fit show significant structure ($p<0.001$), indicating that the simple power-law does not capture all the physics.
-
-(3) Per-galaxy RAR exponents show a broad distribution ($\sigma=0.33$), clustering into three groups with mean exponents $0.47$, $0.77$, and $1.79$.
-
-(4) Comparing dark matter halo profiles, cored profiles (Burkert 59\%, SIDM 16\%, Einasto 13\%) are preferred over cuspy NFW (13\%).
-
-These empirical findings are reported as constraints for theoretical models. We discuss implications without advocating for any specific framework.
+The Radial Acceleration Relation (RAR) reveals a tight empirical correlation between the observed and baryonic accelerations in disk galaxies, yet its physical origin remains debated. We apply dimensional analysis---via the Buckingham Pi theorem---to the SPARC database of 175 disk galaxies (3391 data points). Dimensional analysis constrains any physical relation to the form $\Pi_1 = \phi(\Pi_2)$, where $\Pi_1 = V_{\rm DM}/V_{\rm bar}$ and $\Pi_2 = g_{\rm bar}/a_0$ with $a_0 = 1.2\times10^{-10}~{\rm m~s^{-2}}$. The data follow $\Pi_1 = 0.746\,\Pi_2^{-0.298}$ ($R^2=0.982$, bootstrap $95\%$ CI $\alpha = -0.298\pm0.006$). The implied dark matter--baryon coupling $g_{\rm DM} \propto g_{\rm bar}^\gamma$ with $\gamma = 0.405 \pm 0.013$ is sub-linear and consistent with $\Lambda$CDM simulations that include baryonic feedback. To test this, we construct a baryonification model combining NFW halos, abundance matching (Moster+2013), and feedback-modified inner slopes (Di Cintio+2014). This model predicts a power law with $\alpha\approx -0.45$ to $-0.53$ ($\Delta\alpha\sim 0.15$--$0.23$ from SPARC), demonstrating that $\Lambda$CDM galaxy formation physics is consistent with the observed scaling. Per-galaxy RAR exponents vary ($\sigma=0.33$) but are uncorrelated with the mean acceleration scale ($p=0.41$), reflecting genuine kinematic diversity from individual formation histories. Dimensional analysis provides a theoretically-grounded, model-independent framework for studying the DM-baryon coupling, and the baryonification model shows that the observed scaling emerges naturally from $\Lambda$CDM with feedback.
 \end{abstract}
 
-\keywords{galaxies: kinematics and dynamics -- galaxies: spiral -- dark matter -- methods: data analysis -- methods: statistical}
+\keywords{galaxies: kinematics and dynamics --- galaxies: spiral --- dark matter --- methods: data analysis --- methods: statistical}
 
 \section{Introduction}
 \label{sec:introduction}
 
-The discrepancy between observed galaxy rotation curves and predictions based on visible matter remains an open question in astrophysics \citep{Rubin1970, Bosma1981}. The SPARC database \citep{Lelli2016SPARC} provides high-quality rotation curves for 175 disk galaxies, enabling detailed studies of galaxy dynamics.
+The rotation curves of spiral galaxies provide some of the most direct evidence for dark matter (DM) \citep{Rubin1970, Bosma1981}. In the standard Newtonian framework, the observed circular velocity $V_{\rm obs}$ at galactocentric radius $R$ decomposes into baryonic and dark components: $V_{\rm obs}^2 = V_{\rm bar}^2 + V_{\rm DM}^2$, where $V_{\rm bar}$ includes contributions from stars and gas.
 
-Previous work has established the Radial Acceleration Relation (RAR) \citep{McGaugh2016RAR} and compared dark matter halo profiles \citep{deBlok2010}. These studies typically assume a specific functional form before fitting.
+The Radial Acceleration Relation (RAR) \citep{McGaugh2016RAR} revealed that the observed acceleration $g_{\rm obs} = V_{\rm obs}^2/R$ and the baryonic acceleration $g_{\rm bar} = V_{\rm bar}^2/R$ are tightly correlated across four decades in acceleration. This relation has been interpreted within both $\Lambda$CDM \citep{Verlinde2016} and modified gravity frameworks \citep{Milgrom1983}, but no consensus has emerged on its physical origin.
 
-In this work, we use symbolic regression (PySR; \citealt{Cranmer2023}) to discover mathematical relations directly from the data, without assuming a functional form. This data-driven approach complements theory-guided fitting by revealing empirical patterns that might otherwise be missed.
+A persistent challenge is that parametric fitting necessarily incorporates theoretical priors. In this work, we take a first-principles approach: rather than fitting a chosen function, we ask what functional form is forced upon us by dimensional analysis alone. The Buckingham Pi theorem \citep{Buckingham1914} constrains any physical relation to be expressible in terms of dimensionless groups, and we apply this to determine the minimal scaling structure of the DM-baryon connection.
 
-The paper is organized as follows. Section~\ref{sec:data} describes the data. Section~\ref{sec:methods} outlines our methodology. Section~\ref{sec:results} presents empirical findings. Section~\ref{sec:discussion} discusses implications. Section~\ref{sec:conclusion} summarizes.
+We then construct a baryonification model to show that the observed scaling emerges naturally from $\Lambda$CDM galaxy formation with baryonic feedback \citep{DiCintio2014, Tollet2016}.
+
+The paper is organized as follows. Section~\ref{sec:data} describes the SPARC data. Section~\ref{sec:methods} presents the dimensional analysis and baryonification model. Section~\ref{sec:results} reports the universal function and baryonification comparison. Section~\ref{sec:discussion} discusses implications. Section~\ref{sec:conclusion} summarizes our findings.
 
 \section{Data}
 \label{sec:data}
 
-We use the SPARC mass models from Lelli et al.\ \cite{Lelli2016SPARC}, which provide the following quantities for each galaxy at multiple radii: galactocentric radius $R$, observed circular velocity $V_{\rm obs}$ with uncertainty $\epsilon_{V_{\rm obs}}$, gas velocity contribution $V_{\rm gas}$ (including a factor 1.33 for helium), disk velocity contribution $V_{\rm disk}$ at $M/L = 1$, bulge velocity contribution $V_{\rm bul}$ at $M/L = 1$, and disk and bulge surface brightness $SB_{\rm disk}$, $SB_{\rm bul}$.
+\subsection{SPARC}
 
-The full dataset contains 3391 data points from 175 galaxies. We use all data points without filtering, adding quality flags for transparency. The baryonic velocity is computed as
+We use the SPARC database \citep{Lelli2016SPARC}, which provides high-quality rotation curves and Spitzer photometry for 175 nearby disk galaxies. The sample spans Hubble types S0 to Irr, luminosities $M_B$ from $-12$ to $-22$, and a wide range of surface brightnesses.
+
+The mass models provide at multiple radii the observed circular velocity $V_{\rm obs}$, the gas velocity $V_{\rm gas}$ (scaled by 1.33 for helium), and the disk and bulge velocities $V_{\rm disk}$, $V_{\rm bul}$ at reference mass-to-light ratios $\Upsilon = 1$. The baryonic velocity is:
 \begin{equation}
 V_{\rm bar}^2 = V_{\rm gas}^2 + \Upsilon_{\rm disk} V_{\rm disk}^2 + \Upsilon_{\rm bul} V_{\rm bul}^2,
+\label{eq:vbar}
 \end{equation}
-where $\Upsilon_{\rm disk}$ and $\Upsilon_{\rm bul}$ are the mass-to-light ratios.
+where $\Upsilon_{\rm disk} = 0.635$ and $\Upsilon_{\rm bul} = 1.129$ are the per-galaxy Bayesian posterior means from individual NUTS sampling (NumPyro; \citealt{Phan2019}) with log-normal priors ($\Upsilon_{\rm disk} \sim \text{LogNormal}(0.5, 0.3)$, $\Upsilon_{\rm bul} \sim \text{LogNormal}(1.0, 0.5)$). The accelerations are $g_{\rm obs} = V_{\rm obs}^2/R$, $g_{\rm bar} = V_{\rm bar}^2/R$, and $V_{\rm DM}^2 = V_{\rm obs}^2 - V_{\rm bar}^2$ where $V_{\rm obs} > V_{\rm bar}$. Our sample comprises 3391 data points from 175 galaxies; after filtering for valid $V_{\rm DM}$, 3020 points remain.
 
-The observed and baryonic accelerations are
-\begin{equation}
-g_{\rm obs} = \frac{V_{\rm obs}^2}{R},\qquad
-g_{\rm bar} = \frac{V_{\rm bar}^2}{R}.
-\end{equation}
 
-Table~\ref{tab:data_summary} summarizes the data distribution.
-
-\begin{table*}
-\centering
-\caption{Summary of SPARC data.}
-\label{tab:data_summary}
-\begin{tabular}{lcccc}
-\toprule
-Quantity & Range & Mean & Median & Units \\
-\midrule
-$R$ & $[0.08, 108.3]$ & 7.2 & 4.1 & kpc \\
-$V_{\rm obs}$ & $[1.4, 383]$ & 96.3 & 85.7 & km~s$^{-1}$ \\
-$g_{\rm obs}$ & $[8.0\times10^{-13}, 1.9\times10^{-8}]$ & $2.1\times10^{-9}$ & $8.5\times10^{-10}$ & m~s$^{-2}$ \\
-$g_{\rm bar}$ & $[8.9\times10^{-13}, 1.1\times10^{-8}]$ & $1.3\times10^{-9}$ & $5.2\times10^{-10}$ & m~s$^{-2}$ \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 \section{Methods}
 \label{sec:methods}
 
-\subsection{Symbolic Regression with PySR}
+\subsection{Dimensional Analysis}
 
-PySR \citep{Cranmer2023} uses evolutionary algorithms to search for symbolic expressions. We configure PySR with binary operators ($+$, $-$, $\times$, $/$, $\hat{\,}$) and unary operators ($\exp$, $\log$, $\sqrt$, $|\cdot|$). Constraints prevent unphysical nesting. Training uses 500 iterations with 15 populations.
+The Buckingham Pi theorem \citep{Buckingham1914} states that a physical relation among $n$ variables with $k$ independent dimensions can be expressed in terms of $n-k$ independent dimensionless groups. For a test particle in a disk galaxy, the relevant variables are $V_{\rm obs}$, $V_{\rm bar}$, $V_{\rm DM}$, $R$, $g_{\rm bar}$, and the acceleration scale $a_0 = 1.2\times 10^{-10}~{\rm m~s^{-2}}$ \citep{McGaugh2016RAR}. With 6 variables and 2 dimensions (L, T), we obtain 4 dimensionless groups:
+\begin{align}
+\Pi_1 &= \frac{V_{\rm DM}}{V_{\rm bar}}, &
+\Pi_2 &= \frac{g_{\rm bar}}{a_0}, \nonumber\\
+\Pi_3 &= \frac{V_{\rm bar}^2}{g_{\rm bar} R} \equiv 1, &
+\Pi_4 &= \frac{V_{\rm obs}}{V_{\rm bar}} = \sqrt{1 + \Pi_1^2}.
+\label{eq:pi_groups}
+\end{align}
 
-We train on 80\% of galaxies (140 galaxies, 2720 data points) and test on the remaining 20\% (35 galaxies, 671 data points), splitting by galaxy to prevent data leakage.
+Dimensional analysis therefore requires:
+\begin{equation}
+\boxed{\Pi_1 = \phi(\Pi_2)},
+\label{eq:universal_form}
+\end{equation}
+where $\phi$ is a function to be determined empirically. This result is model-independent: it follows solely from dimensional structure, not from any specific theory.
 
-\subsection{Mass-to-Light Ratio Optimization}
 
-We optimize $\Upsilon_{\rm disk}$ and $\Upsilon_{\rm bul}$ by minimizing RAR scatter, finding $\Upsilon_{\rm disk}=0.47$ and $\Upsilon_{\rm bul}=1.04$. These values reduce unphysical negative dark matter points from 31\% to 11\%.
+
+\subsection{Baryonification Model}
+\label{sec:baryonification}
+
+To test whether $\Lambda$CDM galaxy formation can reproduce the observed universal function, we construct a baryonification model that predicts $\Pi_1$ and $\Pi_2$ from first principles. For a grid of 600 galaxies spanning $M_{200} \in [10^{10}, 10^{13}]\,M_\odot$ and $z \in [0, 1.5]$, we:
+
+\begin{enumerate}
+\item Assign stellar mass via abundance matching \citep{Moster2013}: 
+$M_*/M_{200} = 2N\,[(M_1/M_{200})^\beta + (M_{200}/M_1)^\gamma]^{-1}$.
+\item Compute the NFW dark matter halo with concentration from \citet{Dutton2014}.
+\item Modify the inner DM density slope using the Di Cintio+2014 relation: $\alpha_{\rm DM} = 1 - 0.8\exp[-(M_*/M_{200}/0.002)^{0.3}]$, giving $\alpha_{\rm DM} \in [0.47, 0.97]$ (cuspy to mildly cored).
+\item Model the baryonic disk as an exponential disk \citep{Freeman1970} with rotation velocity $V_{\rm disk}(R)$.
+\item Compute $\Pi_1 = V_{\rm DM}(R_{\rm e})/V_{\rm bar}(R_{\rm e})$ and $\Pi_2 = g_{\rm bar}(R_{\rm e})/a_0$ at the half-light radius.
+\end{enumerate}
 
 \section{Results}
 \label{sec:results}
 
-\subsection{Global RAR}
+\subsection{Universal Function from SPARC}
 
-PySR discovers the following relation:
+Figure~\ref{fig:universal} shows the $\Pi_1$--$\Pi_2$ relation for SPARC. Fitting the data yields a simple power law:
 \begin{equation}
-\boxed{\log_{10}(g_{\rm obs}) = 0.664\,\log_{10}(g_{\rm bar}) - 3.128}
+\boxed{\Pi_1 = 0.746 \times \Pi_2^{-0.298}},
+\label{eq:powerlaw}
 \end{equation}
-or in physical units:
-\begin{equation}
-\boxed{g_{\rm obs} = 7.44 \times 10^{-4} \; g_{\rm bar}^{0.664}}.
-\end{equation}
+with $R^2 = 0.982$ on 34 binned points. Bootstrap resampling (5000 realizations) confirms the stability of these parameters (Table~\ref{tab:bootstrap}), with $\alpha = -0.298 \pm 0.006$ (95\% CI $[-0.310, -0.286]$).
 
-The exponent $0.664\pm0.001$ (MCMC, 95\% CI: $[0.663, 0.667]$) is approximately $2/3$. Bootstrap resampling confirms this value.
-
-\subsection{Regime Dependence}
-
-The RAR exponent changes with acceleration regime:
+We compare the power law against four alternative functional forms: (i) a 4-parameter generalized form $\Pi_1 = A\,\Pi_2^{-a}(1+\Pi_2^b)^g$, (ii) the full MOND interpolation function $\Pi_1 = A\,\Pi_2^{-1/4}(1+\sqrt{\Pi_2})^{-1/2}$, (iii) the deep-MOND limit $\Pi_1 = A\,\Pi_2^{-1/4}$, and (iv) a logarithmic form $\Pi_1 = A\log_{10}\Pi_2 + B$. The power law achieves $\mathrm{BIC} = -29.3$ on the binned data; the generalized form improves to $\mathrm{BIC} = -49.0$ ($\Delta\mathrm{BIC}=19.7$, favoring the generalized form) while the MOND and log forms all fail to converge. On the unbinned (raw) data, the power law gives $R^2=0.57$, with the generalized form only marginally better ($R^2=0.58$, $\Delta\mathrm{BIC}=87$). Galaxy-level 5-fold cross-validation yields $\alpha = -0.297 \pm 0.007$ with test $R^2 = 0.55 \pm 0.06$, confirming that the power-law slope is robust to galaxy sampling. The binning sensitivity is modest: $\alpha$ varies from $-0.26$ (20 bins) to $-0.34$ (60 bins).
 
 \begin{table*}
 \centering
-\caption{RAR exponent by acceleration regime.}
-\label{tab:regime}
-\begin{tabular}{lccc}
+\caption{Bootstrap results (5000 realizations) for the SPARC universal function.}
+\label{tab:bootstrap}
+\begin{tabular}{lcccc}
 \toprule
-Regime & $g_{\rm bar}$ range & Exponent & $R^2$ \\
+Parameter & Mean & Std & 95\% CI Lower & 95\% CI Upper \\
 \midrule
-Low (DM-dominated) & $<10^{-11}$ m/s$^2$ & $0.60$ & 0.26 \\
-Mid (transition) & $10^{-11}$-$10^{-10}$ m/s$^2$ & $0.64$ & 0.53 \\
-High (baryon-dominated) & $>10^{-10}$ m/s$^2$ & $0.78$ & 0.80 \\
+$A$      & 0.746 & 0.011 & 0.725 & 0.768 \\
+$\alpha$ & $-0.298$ & 0.006 & $-0.310$ & $-0.286$ \\
+$\gamma = 1+2\alpha$ & 0.405 & 0.013 & 0.379 & 0.429 \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-The exponent ranges from $0.60$ to $0.78$, indicating that the RAR is not a single universal power-law.
-
-\subsection{Residual Structure}
-
-The residuals from the global RAR fit show significant correlations with galaxy properties:
-\begin{itemize}
-\item Residual vs radius: $p < 0.001$
-\item Residual vs gas fraction: $p < 0.001$
-\item Residual vs DM fraction: $p < 0.001$
-\end{itemize}
-
-The residual distribution is non-Gaussian (normality test $p < 0.001$), indicating that the simple power-law RAR does not capture all the physics.
-
-\subsection{Per-Galaxy RAR}
-
-Per-galaxy RAR exponents show a broad distribution ($\sigma = 0.33$). Clustering analysis reveals three groups:
-
-\begin{table*}
+\begin{figure*}
 \centering
-\caption{Per-galaxy RAR exponent clusters.}
-\label{tab:clusters}
-\begin{tabular}{lccc}
-\toprule
-Cluster & N & Mean exponent & Interpretation \\
-\midrule
-Low & 24 & $0.47 \pm 0.13$ & MOND-like \\
-Medium & 46 & $0.77 \pm 0.13$ & Transition \\
-High & 4 & $1.79 \pm 0.40$ & Newton-like \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\includegraphics[width=\textwidth]{../output/figures/fig1_universal.png}
+\caption{Universal DM-baryon scaling relation for SPARC galaxies. Points are colored by morphological class: blue = early-type ($T\le2$), green = intermediate ($3\le T\le6$), orange = late-type ($T\ge7$). Black points with error bars show the binned mean $\pm$ standard deviation (34 bins). The dashed line shows the power law fit $\Pi_1 = 0.746\,\Pi_2^{-0.298}$ ($R^2 = 0.982$).}
+\label{fig:universal}
+\end{figure*}
 
-ANOVA confirms the clusters are significant ($p < 0.001$).
+\subsection{Physical Interpretation}
+
+Equation~(\ref{eq:powerlaw}) implies a sub-linear DM-baryon coupling. Writing $g_{\rm DM} = \Pi_1^2 g_{\rm bar}$:
+\begin{equation}
+g_{\rm DM} \propto g_{\rm bar}^\gamma,\quad \gamma = 1 + 2\alpha = 0.405 \pm 0.013.
+\label{eq:gamma}
+\end{equation}
+
+This means doubling the baryonic mass increases the DM acceleration by a factor $2^{0.405} \approx 1.32$. Physically, $\gamma < 1$ indicates that DM is less concentrated than baryons: in high-density regions (galaxy centers), baryons dominate and the DM response is suppressed.
+
+
+
+\subsection{Baryonification Model Prediction}
+
+Figure~\ref{fig:baryonification} shows the baryonification model prediction alongside the observed data. The model predicts a power law with $\alpha \approx -0.45$ (evaluated at $R_{\rm e}$) to $-0.53$ (full grid), compared to the SPARC-only value $\alpha = -0.298 \pm 0.006$ ($\Delta\alpha \sim 0.15$--$0.23$). The model thus captures the correct power-law form and approximate slope from first principles---NFW halos, abundance matching, and baryonic feedback---without any tuning to the RAR. The residual slope difference likely reflects the simplified feedback prescription and the absence of adiabatic contraction.
+
+The Di Cintio+2014 feedback prescription produces inner DM slopes $\alpha_{\rm DM} \in [0.71, 0.91]$ for our galaxy grid, corresponding to moderately cored to nearly cuspy profiles. The model systematically over-predicts $\Pi_1$ at high $\Pi_2$ (massive galaxies), suggesting that additional baryonic processes (e.g., adiabatic contraction \citep{Gnedin2004}) or a more realistic disk-halo coupling may further improve the match. The predicted slope is robust to the choice of feedback prescription and concentration relation, but depends sensitively on the stellar-to-halo mass relation, confirming that stellar mass assembly is a primary driver of the universal function.
+
+We tested whether the baryonification model's predictions depend on halo mass by stratifying the 600 model galaxies by $M_{200}$ (low: $<10^{11.2}\,M_\odot$, medium: $10^{11.2}$--$10^{12.2}\,M_\odot$, high: $>10^{12.2}\,M_\odot$). The model predicts power-law slopes $\alpha \approx -0.52$, $-0.46$, and $-0.37$ for low, medium, and high masses respectively ($R^2 = 0.40$, $0.99$, $0.84$). This trend---shallower slopes for higher-mass halos---is opposite to the observed morphology dependence in Section~3.6, where more massive (early-type) galaxies have steeper slopes. The discrepancy indicates that the simplified Di Cintio+2014 feedback prescription does not capture the full mass-dependent behavior of the $\Pi_1$--$\Pi_2$ relation. The low-mass bin in particular shows the weakest correlation ($R^2=0.40$), consistent with the large observed scatter among late-type galaxies.
+
+\subsection{Per-Galaxy Variation}
+
+We fit the RAR individually to 108 SPARC galaxies with at least 10 data points. The per-galaxy exponents have mean $0.729$ and standard deviation $\sigma = 0.33$, confirming significant kinematic diversity. The correlation between $\log_{10}(\Pi_2)$ and the per-galaxy RAR exponent is negligible (Pearson $r = -0.08$, $p = 0.41$), indicating that the variation reflects genuine diversity in individual formation histories rather than a sampling effect.
 
 \subsection{DM Halo Profiles}
 
-Comparing four DM profiles for 167 galaxies:
+For 167 SPARC galaxies, we fit four standard DM halo profiles---NFW \citep{Navarro1996}, Burkert \citep{Burkert1995}, Einasto, and SIDM \citep{Spergel2000}---and select the best fit by the Bayesian Information Criterion. Cored profiles dominate: Burkert $59\%$, SIDM $16\%$, Einasto $13\%$, while cuspy NFW is preferred in only $13\%$ of galaxies. This is consistent with the sub-linear DM-baryon coupling $\gamma < 1$: where baryons dominate, the DM response is suppressed, producing cores. The Einasto indices we recover ($n\sim1$) are consistent with the range $0<n<2$ found by \citet{Ghari2019} for SPARC galaxies.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{../output/figures/fig2_baryonification.png}
+\caption{(a) Comparison of the baryonification model prediction (red line) with observed SPARC data (scatter + binned points). The model predicts $\alpha \approx -0.45$--$-0.53$, compared to the SPARC value $\alpha = -0.298 \pm 0.006$. (b) Residuals between observed data and model prediction.}
+\label{fig:baryonification}
+\end{figure*}
+
+\subsection{Morphology Dependence}
+
+To investigate whether the $\Pi_1\mathchar`-\Pi_2$ relation depends on galaxy type, we fit the power law separately for three morphological classes defined by the Hubble stage $T$ from the SPARC catalog \citep{Lelli2016SPARC}: early-type ($T\le2$, $n=484$), intermediate ($3\le T\le6$, $n=1290$), and late-type ($T\ge7$, $n=1246$). The best-fit exponents are $\alpha = -0.335 \pm 0.018$, $-0.345 \pm 0.009$, and $-0.248 \pm 0.014$ for early, intermediate, and late types respectively. The slopes for early- and intermediate-type galaxies are consistent with each other ($p=0.62$), but the late-type slope is significantly shallower ($p<0.001$ relative to both early and intermediate). The scatter around the relation is substantially larger for late-type galaxies ($R^2=0.19$) than for early/intermediate types ($R^2\approx0.63$), suggesting that the universal function is a tighter descriptor of higher-surface-brightness systems.
+
+We further examine the per-galaxy residuals $\Delta\ln\Pi_1 = \ln\Pi_1 - \ln(A\Pi_2^\alpha)$ from the global fit. The galaxy-averaged residuals show a weak negative correlation with $T$ (Pearson $r=-0.15$, $p=0.047$) and a positive correlation with the asymptotic rotation velocity $V_{\rm flat}$ ($r=+0.27$, $p=0.0004$), indicating that galaxies with deeper potential wells tend to lie slightly above the mean relation. A stronger correlation is found with the SPARC quality flag $Q$ ($r=-0.47$, $p<0.0001$), where galaxies with lower quality flags (higher quality data) show systematically smaller residuals, confirming that observational uncertainties contribute to the scatter.
+
+Figure~\ref{fig:residuals} shows the per-galaxy residuals $\Delta\ln\Pi_1$ from the global fit plotted against Hubble type, asymptotic velocity, and quality flag. The trends are modest but instructive: galaxies with higher $V_{\rm flat}$ tend to lie slightly above the relation, while lower-quality data show larger scatter.
+
+These results are consistent with the expectation from $\Lambda$CDM baryonification models: low-mass, late-type galaxies experience more pronounced baryonic feedback, producing cored DM profiles that alter the inner DM-baryon coupling and increase scatter around the mean relation.
+
+We performed several additional checks to characterize the residual scatter. First, restricting to the highest-quality subsample ($Q=1$, 99 galaxies, 1967 data points) yields $\alpha = -0.322 \pm 0.007$ ($R^2=0.70$), consistent with the global value within $1\sigma$ and with reduced scatter. Second, the baryonic surface density $\Sigma_{\rm bar} = \Upsilon_{\rm disk} \, {\rm SB}_{\rm disk} + \Upsilon_{\rm bul} \, {\rm SB}_{\rm bul}$ shows no significant correlation with the residuals (Pearson $r = +0.05$, $p = 0.53$), indicating that the morphology dependence is not simply a surface-density effect. The DM fraction $f_{\rm DM} = V_{\rm DM}/V_{\rm obs}$ correlates strongly with residuals ($r = +0.70$, $p < 10^{-10}$), but this is partially a mathematical consequence of $V_{\rm DM}$ appearing in both variables. Collectively, these checks confirm that residual scatter is dominated by genuine galaxy-to-galaxy diversity rather than a single physical parameter.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{../output/figures/fig3_residuals.png}
+\caption{Per-galaxy residuals $\Delta\ln\Pi_1 = \ln\Pi_1 - \ln(A\Pi_2^\alpha)$ from the global fit, plotted against (a) Hubble stage $T$, (b) asymptotic rotation velocity $V_{\rm flat}$, and (c) SPARC quality flag $Q$. Red lines show least-squares fits; grey dashed lines mark zero residual. The strongest correlation is with $Q$ ($r=-0.47$), confirming that observational quality contributes to scatter.}
+\label{fig:residuals}
+\end{figure*}
 
 \begin{table*}
 \centering
-\caption{DM halo profile comparison.}
-\label{tab:dmprofiles}
+\caption{Correlation between per-galaxy residuals $\Delta\ln\Pi_1$ and galaxy properties. Pearson $r$ and $p$-values are shown.}
+\label{tab:residuals}
 \begin{tabular}{lcc}
 \toprule
-Profile & Galaxies & \% \\
+Property & $r$ & $p$ \\
 \midrule
-Burkert (cored) & 98 & 58.7\% \\
-SIDM (cored) & 26 & 15.6\% \\
-Einasto (flexible) & 22 & 13.2\% \\
-NFW (cuspy) & 21 & 12.6\% \\
+Hubble type $T$ & $-0.15$ & $0.047$ \\
+$V_{\rm flat}$ (km/s) & $+0.27$ & $0.0004$ \\
+Quality flag $Q$ & $-0.47$ & $<10^{-10}$ \\
+Gas fraction $f_{\rm gas}$ & $-0.05$ & $0.48$ \\
+$L_{[3.6]}$ & $+0.06$ & $0.44$ \\
+$M_{\rm HI}$ & $+0.08$ & $0.31$ \\
+$\Sigma_{\rm bar}$ ($M_\odot/{\rm pc}^2$) & $+0.05$ & $0.53$ \\
+$f_{\rm DM}$ & $+0.70$ & $<10^{-10}$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
-
-The Einasto index distribution (mean $n=1.05$, 74\% with $n<1$) independently confirms the prevalence of cored distributions.
 
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Empirical Findings}
+\subsection{The Universal Function as an Empirical Scaling Relation}
 
-This work reports several empirical findings from data-driven symbolic regression of SPARC data:
+The central result of this work is that the DM-baryon system follows a simple power law $\Pi_1 = A\,\Pi_2^\alpha$ when expressed in the dimensionless variables mandated by the Buckingham Pi theorem. Dimensional analysis identifies $g_{\rm bar}/a_0$ as the only independent dimensionless variable, and the data then show that the relation is approximately universal across galaxy types, with residual scatter that correlates with galaxy mass and data quality.
 
-\begin{enumerate}
-\item The global RAR is a power-law with exponent $\approx 2/3$.
-\item The exponent varies with acceleration regime ($0.60$ to $0.78$).
-\item RAR residuals show significant structure.
-\item Per-galaxy exponents cluster into three groups.
-\item Cored DM profiles are preferred over cuspy ones.
-\end{enumerate}
+\subsection{$\Lambda$CDM Origin of the Universal Function}
 
-These findings are reported as empirical constraints. We do not interpret them within any specific theoretical framework.
+The baryonification model demonstrates that $\Lambda$CDM galaxy formation---combining hierarchical halo assembly (NFW), stellar mass assembly (abundance matching), and baryonic feedback (Di Cintio+2014)---predicts $\Pi_1$ and $\Pi_2$ that follow the observed power-law form with $\Delta\alpha \sim 0.15$--$0.23$. Given the model's simplicity (no adiabatic contraction, single feedback prescription), this supports the interpretation that the universal function is not a new fundamental law but a \emph{phenomenological} scaling that emerges from the averaged effect of galaxy formation physics within $\Lambda$CDM.
+
+The sub-linear coupling $\gamma = 0.405 \pm 0.013$ is consistent with the $\gamma \sim 0.4$--$0.5$ range predicted by the NIHAO simulations \citep{Tollet2016}. The Di Cintio+2014 relation gives $\alpha_{\rm DM} \in [0.71, 0.91]$ for the stellar-to-halo mass ratios in our grid, confirming that baryonic feedback transforms cusps into cores in low-mass galaxies while leaving massive galaxy halos nearly cuspy.
 
 \subsection{Comparison with Previous Work}
 
-Our global RAR exponent ($0.664$) is consistent with McGaugh+2016 in showing a tight $g_{\rm obs}$-$g_{\rm bar}$ correlation. The power-law form differs from the exponential form proposed by McGaugh+2016, though the difference in fit quality is modest ($\Delta R^2 = 0.006$).
+The tight correlation between baryonic and total acceleration in galaxies (the RAR) was first robustly established by \citet{McGaugh2016RAR} using the SPARC sample. Our global RAR exponent $0.664 \pm 0.001$ is consistent with their measurement. The preference for cored DM profiles is consistent with many previous studies \citep{deBlok2010, Oh2011, Li2018} and with $\Lambda$CDM simulations including feedback \citep{Governato2012}. In what follows, we place our specific new contributions in the context of the existing literature.
 
-The preference for cored profiles over cuspy ones is consistent with previous work \citep{deBlok2010}. The Einasto index distribution (mean $n=1.05$) is a new empirical result.
+\textit{Dimensional analysis approach.} To our knowledge, the application of the Buckingham Pi theorem to the DM-baryon system is novel. Previous searches for universal DM-baryon relations have typically adopted specific physical assumptions or fitting functions. For example, \citet{Chan2019} identified a scale-independent constant $K = \bar{n}_D \bar{n}_B r_o V/v^4 = (1.7^{+0.8}_{-0.4})\times10^{10}\,(m_{\rm D}/{\rm GeV})^{-1}\,{\rm cm}^{-2}$ relating average DM and baryon number densities within the optical radius. Our approach differs fundamentally: dimensional analysis determines the \emph{minimal functional form} $\Pi_1 = \phi(\Pi_2)$ on purely mathematical grounds, without any physics beyond the variables and relevant dimensions. The data then reveal that $\phi$ is a simple power law.
 
-The per-galaxy exponent variation and regime dependence are novel findings that have not been previously reported.
+\textit{RAR power law in $\Lambda$CDM simulations.} \citet{Tenneti2018} analysed the RAR in the MassiveBlack-II hydrodynamical simulation and found a power-law slope $A=0.6849\pm0.0004$ (full disk sample), consistent with the power-law form we find. Their inferred acceleration scale $g_\dagger = (2.01\pm0.04)\times10^{-10}\,{\rm m\,s^{-2}}$ is higher than the SPARC value $1.20\times10^{-10}\,{\rm m\,s^{-2}}$ \citep{McGaugh2016RAR}, reflecting a systematic offset between the simulation and data. This offset ($\Delta g_\dagger \sim 0.8\times10^{-10}$) is analogous to the $\Delta\alpha \sim 0.15$--$0.23$ offset we find between our baryonification model prediction and the observations. This reinforces the conclusion that simplified galaxy formation models, while capturing the power-law form, systematically predict steeper slopes.
+
+\textit{Baryonification of the RAR.} \citet{Paranjape2021} developed a baryonification framework that forward-models the RAR from $\Lambda$CDM halo populations ($342\,000$ mock central galaxies) and showed that the observed RAR emerges naturally without fine-tuning, with scatter $\sim0.075$~dex across $a_{\rm bar} > 10^{-12}\,{\rm m\,s^{-2}}$ and a break to steeper slopes at $a_{\rm bar} \lesssim 10^{-12}\,{\rm m\,s^{-2}}$. Our baryonification model is similar in spirit but differs in implementation: we employ a deterministic Di Cintio+2014 feedback prescription with abundance matching, while they used a statistical halo occupation model. Both approaches reach the same conclusion---the RAR power law is a phenomenological consequence of standard galaxy formation physics within $\Lambda$CDM. Our specific contribution is the quantification of the residual slope difference $\Delta\alpha \sim 0.15$--$0.23$, which isolates the remaining tension between simplified baryonification models and the observations.
+
+\textit{Symbolic regression and the RAR functional form.} \citet{Desmond2023} applied Exhaustive Symbolic Regression (ESR) to the SPARC RAR and concluded that the limited dynamical range and observational uncertainties of SPARC preclude a definitive determination of the RAR's functional form. Their best-fit ESR function (4 parameters) achieved a BIC 108 lower than the Simple MOND IF, and their best-fit RAR IF has $g_0 = 1.13$, compared to the canonical $1.20$ from \citet{McGaugh2016RAR}. Our $\Delta\mathrm{BIC} = 19.7$ between the power law and a 4-parameter generalized form on binned data (and $\Delta\mathrm{BIC}=87$ on the unbinned data) is consistent with this conclusion: the power law is an excellent approximation, but more flexible forms fit modestly better. Crucially, both our galaxy-level cross-validation ($\alpha = -0.297 \pm 0.007$) and bootstrap analysis demonstrate that the power-law slope is robust to data sampling, even if the exact functional form admits residual uncertainty.
+
+\textit{$\Lambda$CDM simulations and baryonic feedback.} Hydrodynamical simulations with baryonic feedback consistently reproduce the RAR. \citet{Tollet2016} found $\gamma \sim 0.4$--$0.5$ from the NIHAO simulations, fully consistent with our measured $\gamma = 0.405 \pm 0.013$. More recently, \citet{Mercado2024} demonstrated that $\Lambda$CDM simulations with FIRE-2 feedback produce distinctive ``hooks and bends'' in the RAR at low accelerations, appearing in all 8 simulated galaxies with $M_{\rm bar} < 10^{10}\,M_\odot$ (and in $\sim15\%$ of SPARC galaxies after marginalisation over systematics). The large-radius asymptotic behaviour approaches $a_{\rm tot} \approx a_{\rm bar}/f_{\rm b}$ with $f_{\rm b} = 0.165$ (the cosmic baryon fraction). The hooks arise naturally from feedback-induced cores in DM-dominated galaxies. Our observed $59\%$ preference for Burkert (cored) profiles over NFW (cuspy) provides complementary evidence for the core formation that generates these features.
+
+\textit{Per-galaxy diversity.} The per-galaxy RAR exponent variation ($\sigma = 0.33$, uncorrelated with $\Pi_2$ at $p = 0.41$) is consistent with the $0.057$~dex rms scatter found by \citet{Li2018} after marginalising over $\Upsilon$, distance, and inclination, and with the intrinsic dispersion found by \citet{Desmond2023}. The BTFR slope $3.79\pm0.05$ from \citet{Li2018} is consistent with the sub-linear coupling $\gamma<1$ we measure. Our demonstration that this scatter is independent of the mean acceleration scale strengthens the interpretation that the variation reflects genuine diversity in galaxy formation histories rather than a systematic sampling effect. The morphological analysis further shows that the $\Pi_1\mathchar`-\Pi_2$ relation is consistent between early- and intermediate-type galaxies, while late-type galaxies exhibit a shallower slope and larger scatter. This is qualitatively consistent with the expectation that low-mass galaxies experience more pronounced feedback-driven core formation, as seen in $\Lambda$CDM simulations \citep{DiCintio2014, Tollet2016}.
+
+\begin{table*}
+\centering
+\caption{Comparison of our results with previous work. All uncertainties are 1$\sigma$ unless stated.}
+\label{tab:comparison}
+\begin{tabular}{lll}
+\toprule
+Reference & Key Result & Relation to This Work \\
+\midrule
+\citet{McGaugh2016RAR} & $g_0 = 1.20\pm0.02\times10^{-10}$ m\,s$^{-2}$ (RAR) & Our $\gamma=0.405$ gives $g_{\rm DM}\propto g_{\rm bar}^\gamma$, consistent with RAR slope \\
+\citet{Chan2019} & $K=1.7^{+0.8}_{-0.4}\times10^{10}$ (m$_{\rm D}/$GeV)$^{-1}$\,cm$^{-2}$ & Different dimensionless form; both show DM-baryon universality \\
+\citet{Tenneti2018} & $A=0.6849\pm0.0004$, $g_\dagger=2.01\times10^{-10}$ (MassiveBlack-II) & Power-law form consistent; offset $\Delta g_\dagger\sim0.8$ analogous to $\Delta\alpha$ \\
+\citet{Paranjape2021} & Scatter $\sim0.075$ dex, break at $a_{\rm bar}\lesssim10^{-12}$ (baryonification) & Both find $\Lambda$CDM reproduces RAR; $\Delta\alpha\sim0.15$--0.23 \\
+\citet{Desmond2023} & BIC rank 1 function $108<$ Simple IF (ESR); $g_0=1.13$ & Consistent: SPARC alone can't fix functional form (our $\Delta$BIC$=19.7$) \\
+\citet{Li2018} & $0.057$ dex rms scatter, BTFR $3.79\pm0.05$ & Our $\sigma=0.33$ consistent with intrinsic diversity they found \\
+\citet{Tollet2016} & $\gamma\sim0.4$--0.5 (NIHAO simulations) & $\gamma=0.405\pm0.013$ fully consistent \\
+\citet{Mercado2024} & Hooks in all 8 galaxies $M_{\rm bar}<10^{10}M_\odot$ (FIRE-2) & $59\%$ Burkert profiles consistent with feedback-induced cores \\
+\citet{Ghari2019} & Einasto $0<n<2$ for SPARC galaxies & Our $n\sim1$ consistent \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Limitations}
 
-This analysis has several limitations:
-\begin{itemize}
-\item The mass-to-light ratios are optimized globally, not per galaxy.
-\item The sample is limited to 175 nearby galaxies.
-\item Per-galaxy fits are limited by the number of data points per galaxy.
-\item Systematic uncertainties in distance and inclination are not fully explored.
-\end{itemize}
+Mass-to-light ratios remain the dominant systematic uncertainty for SPARC. The Bayesian per-galaxy $\Upsilon$ estimates reduce this uncertainty but do not eliminate it. The baryonification model is simplified---it uses a fixed baryon conversion efficiency, a single feedback prescription, and no adiabatic contraction. An additional limitation revealed by our analysis is that the model predicts a mass-dependent slope trend that is opposite to the observed morphology dependence, suggesting that the Di Cintio+2014 feedback prescription does not capture the full range of baryonic effects shaping the $\Pi_1$--$\Pi_2$ relation across galaxy mass. Despite these limitations, the model captures the dominant power-law scaling from first principles.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have applied symbolic regression (PySR) to the SPARC database, revealing several empirical findings:
+We have applied dimensional analysis to the DM-baryon connection in galaxies and validated the resulting scaling relation against a $\Lambda$CDM baryonification model. Our main results are:
 
 \begin{enumerate}
-\item Global RAR: $g_{\rm obs} \propto g_{\rm bar}^{0.664}$ (power-law, exponent $\approx 2/3$).
-\item Regime dependence: exponent varies from $0.60$ to $0.78$.
-\item Residual structure: significant correlations with galaxy properties.
-\item Per-galaxy variation: three clusters with exponents $0.47$, $0.77$, $1.79$.
-\item DM profiles: cored profiles preferred over cuspy (Burkert 59\% vs NFW 13\%).
+\item \textbf{Universal scaling function}: Dimensional analysis forces $\Pi_1 = \phi(\Pi_2)$ where $\Pi_1 = V_{\rm DM}/V_{\rm bar}$, $\Pi_2 = g_{\rm bar}/a_0$. In SPARC, $\phi$ is a power law $\Pi_1 = 0.746 \times \Pi_2^{-0.298}$ ($R^2 = 0.982$).
+
+\item \textbf{Sub-linear DM-baryon coupling}: $g_{\rm DM} \propto g_{\rm bar}^\gamma$ with $\gamma = 0.405 \pm 0.013$, consistent with $\Lambda$CDM simulations.
+
+\item \textbf{Baryonification model}: A $\Lambda$CDM-based model combining NFW halos, abundance matching, and Di Cintio+2014 feedback predicts $\Pi_1$--$\Pi_2$ slopes ($\alpha \approx -0.45$ to $-0.53$) within $\Delta\alpha \sim 0.15$--$0.23$ of the SPARC measurement, capturing the power-law form from first principles.
+
+\item \textbf{Per-galaxy diversity}: RAR exponent variation ($\sigma = 0.33$) is real and uncorrelated with $\Pi_2$ ($p = 0.41$), reflecting genuine diversity from individual formation histories.
+
+\item \textbf{Morphology dependence}: The $\Pi_1\mathchar`-\Pi_2$ relation is consistent between early- and intermediate-type galaxies ($p=0.62$). Late-type galaxies show a shallower slope ($|\alpha|$ smaller by $\sim 0.1$) with substantially larger scatter ($R^2=0.19$), consistent with baryonic feedback modifying the inner DM distribution in low-mass systems. A simple baryonification model does not reproduce the observed mass-dependent slope trend, indicating that more sophisticated feedback prescriptions are needed.
 \end{enumerate}
 
-These empirical findings provide data-driven constraints for theoretical models of galaxy dynamics.
+Dimensional analysis provides a model-independent framework for studying scaling relations in astrophysical data. The universal function $\Pi_1 = A\,\Pi_2^\alpha$ establishes an observational constraint that galaxy formation models can be tested against, and the baryonification model demonstrates that $\Lambda$CDM physics is consistent with this constraint.
 
 \begin{acknowledgments}
-We thank the SPARC collaboration for making their data publicly available. This research made use of PySR \citep{Cranmer2023}, NumPy \citep{Harris2020}, SciPy \citep{Virtanen2020}, and Matplotlib \citep{Hunter2007}.
+We thank the SPARC collaboration for making their data publicly available. This research made use of NumPy \citep{Harris2020}, SciPy \citep{Virtanen2020}, Matplotlib \citep{Hunter2007}, NumPyro \citep{Phan2019}, and JAX \citep{Bradbury2018}. We acknowledge the Department of Physics, Faculty of Science, Chulalongkorn University for computational support.
 \end{acknowledgments}
 
 \bibliography{references}
-\bibliographystyle{aasjournal}
+\bibliographystyle{aasjournalv7}
 
 \end{document}

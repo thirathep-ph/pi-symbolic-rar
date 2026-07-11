@@ -23,8 +23,8 @@ import time
 
 # Import our data loader
 import sys
-sys.path.insert(0, str(Path(__file__).parent))
-from data_loader import load_sparc_data
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from src.data.load_sparc import load_sparc_data
 
 # MOND acceleration scale (used only for normalization, not as an assumption)
 A0 = 1.2e-10  # m/s^2
