@@ -15,7 +15,12 @@ data = pd.read_csv("output/cross_survey_pi.csv")
 sparc = data[data.survey == "SPARC"].copy()
 
 bm = json.load(open("output/baryonification_results.json"))
+bs = json.load(open("output/bootstrap_powerlaw_results.json"))
 n_bins = 35
+
+# Use SPARC bootstrap results for the observed fit (not baryonification "observed")
+sparc_A = bs["full_data"]["A"]
+sparc_alpha = bs["full_data"]["alpha"]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.5))
 plt.subplots_adjust(wspace=0.35)
@@ -37,8 +42,8 @@ ax.scatter(bc, bm_vals, s=8, color="C0", marker="o", label="SPARC binned", zorde
 x_fit = np.logspace(-3, 2, 100)
 ax.plot(x_fit, bm["predicted_full_grid"]["A"] * x_fit ** bm["predicted_full_grid"]["alpha"],
         "C3-", lw=2.5, label=rf"Baryonification: $\alpha_{{\rm pred}} = {bm['predicted_full_grid']['alpha']:.2f}$")
-ax.plot(x_fit, bm["observed"]["A"] * x_fit ** bm["observed"]["alpha"],
-        "k-", lw=2, label=rf"Observed: $\alpha_{{\rm obs}} = {bm['observed']['alpha']:.2f}$")
+ax.plot(x_fit, sparc_A * x_fit ** sparc_alpha,
+        "k-", lw=2, label=rf"SPARC: $\alpha = {sparc_alpha:.3f}$")
 
 ax.set_xscale("log"); ax.set_yscale("log")
 ax.set_xlabel(r"$\Pi_2 = g_{\rm bar} / a_0$", fontsize=12)

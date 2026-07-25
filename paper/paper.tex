@@ -49,7 +49,7 @@ The mass models provide at multiple radii the observed circular velocity $V_{\rm
 V_{\rm bar}^2 = V_{\rm gas}^2 + \Upsilon_{\rm disk} V_{\rm disk}^2 + \Upsilon_{\rm bul} V_{\rm bul}^2,
 \label{eq:vbar}
 \end{equation}
-where $\Upsilon_{\rm disk} = 0.635$ and $\Upsilon_{\rm bul} = 1.129$ are the per-galaxy Bayesian posterior means from individual NUTS sampling (NumPyro; \citealt{Phan2019}) with log-normal priors ($\Upsilon_{\rm disk} \sim \text{LogNormal}(0.5, 0.3)$, $\Upsilon_{\rm bul} \sim \text{LogNormal}(1.0, 0.5)$). The accelerations are $g_{\rm obs} = V_{\rm obs}^2/R$, $g_{\rm bar} = V_{\rm bar}^2/R$, and $V_{\rm DM}^2 = V_{\rm obs}^2 - V_{\rm bar}^2$ where $V_{\rm obs} > V_{\rm bar}$. Our sample comprises 3391 data points from 175 galaxies; after filtering for valid $V_{\rm DM}$, 3020 points remain.
+where $\Upsilon_{\rm disk} = 0.635$ and $\Upsilon_{\rm bul} = 1.129$ are the per-galaxy Bayesian posterior means from individual NUTS sampling (NumPyro; \citealt{Phan2019}) with log-normal priors ($\Upsilon_{\rm disk} \sim \text{LogNormal}(0.5, 0.3)$, $\Upsilon_{\rm bul} \sim \text{LogNormal}(1.0, 0.5)$). The per-galaxy $\Upsilon$ distributions are broadly peaked near the prior means but span a wide range (Supplementary Figure~S3), particularly for $\Upsilon_{\rm disk}$ ($\sigma \approx 0.99$), reflecting genuine galaxy-to-galaxy variation in stellar populations. The accelerations are $g_{\rm obs} = V_{\rm obs}^2/R$, $g_{\rm bar} = V_{\rm bar}^2/R$, and $V_{\rm DM}^2 = V_{\rm obs}^2 - V_{\rm bar}^2$ where $V_{\rm obs} > V_{\rm bar}$. Our sample comprises 3391 data points from 175 galaxies; after filtering for valid $V_{\rm DM}$, 3020 points remain.
 
 
 
@@ -120,12 +120,29 @@ $\gamma = 1+2\alpha$ & 0.405 & 0.013 & 0.379 & 0.429 \\
 \end{tabular}
 \end{table*}
 
-\begin{figure*}
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../output/figures/fig1_universal.png}
 \caption{Universal DM-baryon scaling relation for SPARC galaxies. Points are colored by morphological class: blue = early-type ($T\le2$), green = intermediate ($3\le T\le6$), orange = late-type ($T\ge7$). Black points with error bars show the binned mean $\pm$ standard deviation (34 bins). The dashed line shows the power law fit $\Pi_1 = 0.746\,\Pi_2^{-0.298}$ ($R^2 = 0.982$).}
 \label{fig:universal}
 \end{figure*}
+
+\begin{table*}
+\centering
+\caption{Systematic error analysis. Distance scaling ($d$) rescales $R$ and thus both $\Pi_1$ and $\Pi_2$ proportionally, leaving $\alpha$ nearly unchanged. Inclination scaling ($\sin i$) changes the deprojected velocities, affecting $\alpha$ by $\pm0.03$ at $\pm10\%$.}
+\label{tab:systematics}
+\begin{tabular}{lccc}
+\toprule
+Systematic & $\alpha$ & $A$ & $n$ \\
+\midrule
+Baseline & $-0.303$ & 0.774 & 25 \\
+$d$ $\times 0.8$ & $-0.303$ & 0.886 & 25 \\
+$d$ $\times 1.2$ & $-0.303$ & 0.693 & 25 \\
+$\sin i$ $\times 0.9$ & $-0.332$ & 0.609 & 22 \\
+$\sin i$ $\times 1.1$ & $-0.269$ & 0.985 & 25 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Physical Interpretation}
 
@@ -145,20 +162,22 @@ Figure~\ref{fig:baryonification} shows the baryonification model prediction alon
 
 The Di Cintio+2014 feedback prescription produces inner DM slopes $\alpha_{\rm DM} \in [0.71, 0.91]$ for our galaxy grid, corresponding to moderately cored to nearly cuspy profiles. The model systematically over-predicts $\Pi_1$ at high $\Pi_2$ (massive galaxies), suggesting that additional baryonic processes (e.g., adiabatic contraction \citep{Gnedin2004}) or a more realistic disk-halo coupling may further improve the match. The predicted slope is robust to the choice of feedback prescription and concentration relation, but depends sensitively on the stellar-to-halo mass relation, confirming that stellar mass assembly is a primary driver of the universal function.
 
-We tested whether the baryonification model's predictions depend on halo mass by stratifying the 600 model galaxies by $M_{200}$ (low: $<10^{11.2}\,M_\odot$, medium: $10^{11.2}$--$10^{12.2}\,M_\odot$, high: $>10^{12.2}\,M_\odot$). The model predicts power-law slopes $\alpha \approx -0.52$, $-0.46$, and $-0.37$ for low, medium, and high masses respectively ($R^2 = 0.40$, $0.99$, $0.84$). This trend---shallower slopes for higher-mass halos---is opposite to the observed morphology dependence in Section~3.6, where more massive (early-type) galaxies have steeper slopes. The discrepancy indicates that the simplified Di Cintio+2014 feedback prescription does not capture the full mass-dependent behavior of the $\Pi_1$--$\Pi_2$ relation. The low-mass bin in particular shows the weakest correlation ($R^2=0.40$), consistent with the large observed scatter among late-type galaxies.
+We tested whether the baryonification model's predictions depend on halo mass by stratifying the 600 model galaxies by $M_{200}$ (low: $<10^{11.2}\,M_\odot$, medium: $10^{11.2}$--$10^{12.2}\,M_\odot$, high: $>10^{12.2}\,M_\odot$). The model predicts power-law slopes $\alpha \approx -0.52$, $-0.46$, and $-0.37$ for low, medium, and high masses respectively ($R^2 = 0.40$, $0.99$, $0.84$). This trend---shallower slopes for higher-mass halos---is opposite to the observed morphology dependence in Section~3.6, where more massive (early-type) galaxies have steeper slopes (Supplementary Figure~S2). The discrepancy indicates that the simplified Di Cintio+2014 feedback prescription does not capture the full mass-dependent behavior of the $\Pi_1$--$\Pi_2$ relation. The low-mass bin in particular shows the weakest correlation ($R^2=0.40$), consistent with the large observed scatter among late-type galaxies.
 
 \subsection{Per-Galaxy Variation}
 
 We fit the RAR individually to 108 SPARC galaxies with at least 10 data points. The per-galaxy exponents have mean $0.729$ and standard deviation $\sigma = 0.33$, confirming significant kinematic diversity. The correlation between $\log_{10}(\Pi_2)$ and the per-galaxy RAR exponent is negligible (Pearson $r = -0.08$, $p = 0.41$), indicating that the variation reflects genuine diversity in individual formation histories rather than a sampling effect.
 
+We further test the universal function $\Pi_1 = A\,\Pi_2^{-0.298}$ on a per-galaxy basis for 98 galaxies with at least 10 data points, fitting only the normalization $A$ per galaxy while fixing the slope. The per-galaxy $R^2$ values (Supplementary Figure~S1) show that $64\%$ of galaxies have $R^2 > 0.5$, and the mean $R^2$ is $0.45$. The universal function performs well for MOND-like and Transition galaxies (mean $R^2 \approx 0.56$--$0.59$) but fails for Newton-like galaxies (mean $R^2 = -0.54$), consistent with the kinematic diversity reported above.
+
 \subsection{DM Halo Profiles}
 
 For 167 SPARC galaxies, we fit four standard DM halo profiles---NFW \citep{Navarro1996}, Burkert \citep{Burkert1995}, Einasto, and SIDM \citep{Spergel2000}---and select the best fit by the Bayesian Information Criterion. Cored profiles dominate: Burkert $59\%$, SIDM $16\%$, Einasto $13\%$, while cuspy NFW is preferred in only $13\%$ of galaxies. This is consistent with the sub-linear DM-baryon coupling $\gamma < 1$: where baryons dominate, the DM response is suppressed, producing cores. The Einasto indices we recover ($n\sim1$) are consistent with the range $0<n<2$ found by \citet{Ghari2019} for SPARC galaxies.
 
-\begin{figure*}
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../output/figures/fig2_baryonification.png}
-\caption{(a) Comparison of the baryonification model prediction (red line) with observed SPARC data (scatter + binned points). The model predicts $\alpha \approx -0.45$--$-0.53$, compared to the SPARC value $\alpha = -0.298 \pm 0.006$. (b) Residuals between observed data and model prediction.}
+\caption{(a) Comparison of the baryonification model prediction (red line, $\alpha_{\rm pred} = -0.52$) with the SPARC observed power law (black line, $\alpha = -0.298$). Blue points show individual SPARC data; large dots are binned medians. The model predicts a steeper slope ($\Delta\alpha \sim 0.23$) than observed. (b) Residuals between observed data and model prediction, showing systematic model over-prediction at high $\Pi_2$.}
 \label{fig:baryonification}
 \end{figure*}
 
@@ -176,7 +195,7 @@ We performed several additional checks to characterize the residual scatter. Fir
 
 Third, we tested the sensitivity of the power-law exponent to the choice of acceleration scale $a_0$. Since $\Pi_2 = g_{\rm bar}/a_0$, changing $a_0$ shifts all data points uniformly in $\log\Pi_2$, which leaves the exponent $\alpha$ unchanged by construction; the only affected quantity is the normalization $A$. Varying $a_0$ by $\pm30\%$ ($8.4\times10^{-11}$ to $1.56\times10^{-10}$~m~s$^{-2}$) confirms that $\alpha$ is invariant (raw $\alpha=-0.340$, binned $\alpha=-0.360$ in all cases), while $A$ varies by $\pm12\%$. Thus the functional form $\Pi_1 = A\,\Pi_2^\alpha$ is robust to the adopted value of $a_0$.
 
-\begin{figure*}
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../output/figures/fig3_residuals.png}
 \caption{Per-galaxy residuals $\Delta\ln\Pi_1 = \ln\Pi_1 - \ln(A\Pi_2^\alpha)$ from the global fit, plotted against (a) Hubble stage $T$, (b) asymptotic rotation velocity $V_{\rm flat}$, and (c) SPARC quality flag $Q$. Red lines show least-squares fits; grey dashed lines mark zero residual. The strongest correlation is with $Q$ ($r=-0.47$), confirming that observational quality contributes to scatter.}
@@ -253,6 +272,10 @@ Reference & Key Result & Relation to This Work \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\subsection{Multi-Feature Symbolic Regression}
+
+As a consistency check, we compare the single-feature RAR (using only $g_{\rm bar}$) with a multi-feature symbolic regression that includes $g_{\rm bar}$, $R$, gas fraction, and surface brightness as predictors. On the global dataset, the multi-feature model achieves $R^2 = 0.895$ (RMSE = 0.183) versus $R^2 = 0.875$ (RMSE = 0.200) for the single-feature model---a modest improvement of $\Delta R^2 = 0.02$. The best multi-feature expression is dominated by $g_{\rm bar}$, confirming that the baryonic acceleration is the primary driver of the RAR. Per-galaxy, the multi-feature model improves $R^2$ for 82 out of 124 galaxies (66\%), but the mean per-galaxy $R^2$ remains negative ($-0.12$), indicating that even with additional features, the RAR cannot be accurately predicted on a per-galaxy basis without galaxy-specific information. This reinforces our conclusion that per-galaxy RAR variation reflects genuine kinematic diversity rather than missing variables in the global relation.
 
 \subsection{Limitations}
 
