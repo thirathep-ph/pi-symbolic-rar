@@ -16,6 +16,13 @@ A0 = 1.2e-10
 N_BOOT = 5000
 
 def run():
+    """Run bootstrap resampling for the power-law universal function Pi1 = A * Pi2^alpha.
+
+    Fits in log-space via polyfit on unbinned SPARC data, then resamples with
+    replacement N_BOOT times to estimate 95% confidence intervals for the amplitude
+    A, the slope alpha, and the derived RAR slope gamma = 1 + 2*alpha. Also computes
+    a binned R^2 using the full-data parameters. Saves results to JSON.
+    """
     data_path = PROJECT_ROOT / "data" / "sparc" / "MassModels_Lelli2016c.mrt"
     df = parse_mass_models(str(data_path))
     df_ml = compute_derived_quantities(df, ml_disk=0.47, ml_bul=1.04)
@@ -28,25 +35,25 @@ def run():
     valid = np.isfinite(Pi1) & (Pi1 > 0) & np.isfinite(Pi2) & (Pi2 > 0) & (Pi1 < 50)
     Pi1, Pi2 = Pi1[valid], Pi2[valid]
 
-    # Full data fit
+    # Full data fit on unbinned data to establish baseline parameters
     logx, logy = np.log10(Pi2), np.log10(Pi1)
     coeffs = np.polyfit(logx, logy, 1)
     alpha0, logA0 = coeffs[0], coeffs[1]
     A0_val = 10**logA0
     print(f"Full data: A={A0_val:.4f}, alpha={alpha0:.4f}, gamma={1+2*alpha0:.4f}")
 
-    # Bootstrap
+    # Bootstrap resampling with replacement to estimate parameter uncertainties
     n = len(Pi1)
-    As, alphas = [], []
+    As, alphas = [], []  # Collect bootstrap parameter estimates
     for _ in range(N_BOOT):
-        idx = np.random.randint(0, n, n)
+        idx = np.random.randint(0, n, n)  # Resample with replacement
         logx_b = np.log10(Pi2[idx] + 1e-30)
         logy_b = np.log10(Pi1[idx] + 1e-30)
         c = np.polyfit(logx_b, logy_b, 1)
         As.append(10**c[1]); alphas.append(c[0])
 
     As, alphas = np.array(As), np.array(alphas)
-    gamma = 1 + 2 * alphas
+    gamma = 1 + 2 * alphas  # Derived RAR slope: g_obs ~ g_bar^gamma in low-acceleration regime
 
     p = lambda x: (np.percentile(x, 2.5), np.percentile(x, 97.5))
 
@@ -57,7 +64,7 @@ def run():
     print(f"{'alpha':<10s} {alphas.mean():>8.4f} {alphas.std():>8.4f} {p(alphas)[0]:>8.4f} {p(alphas)[1]:>8.4f}")
     print(f"{'gamma':<10s} {gamma.mean():>8.4f} {gamma.std():>8.4f} {p(gamma)[0]:>8.4f} {p(gamma)[1]:>8.4f}")
 
-    # Binned R2 with full-data params
+    # Binned R2 with full-data parameters -- evaluates fit quality on log-spaced bins
     lo, hi = max(Pi2.min(), 1e-4), Pi2.max()
     edges = np.logspace(np.log10(lo), np.log10(hi), 41)
     centres, means = [], []
@@ -67,7 +74,7 @@ def run():
             centres.append(np.sqrt(edges[j] * edges[j+1]))
             means.append(np.median(Pi1[m]))
     centres, means = np.array(centres), np.array(means)
-    pred = A0_val * centres**alpha0
+    pred = A0_val * centres**alpha0  # Predict using full-sample best-fit parameters
     r2_binned = 1 - np.sum((means-pred)**2) / np.sum((means-np.mean(means))**2)
     print(f"\nBinned R2: {r2_binned:.4f}")
 

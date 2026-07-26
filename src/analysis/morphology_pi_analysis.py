@@ -19,7 +19,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats
-from scipy.optimize import curve_fit
 
 warnings.filterwarnings("ignore")
 
@@ -33,23 +32,43 @@ A0 = 1.2e-10
 
 
 def power_law(x, A, alpha):
+    """Power-law function Pi1 = A * Pi2^alpha."""
     return A * x**alpha
 
 
 def fit_power_law(x, y):
-    """Fit Pi1 = A * Pi2^alpha in log-space, return params, R2, covariance."""
+    """Fit power-law Pi1 = A * Pi2^alpha via log-space linear regression with bootstrap.
+
+    Performs OLS in log-log space and estimates parameter uncertainties
+    through bootstrap resampling (n=1000).
+
+    Parameters
+    ----------
+    x : np.ndarray
+        Pi2 values (independent variable).
+    y : np.ndarray
+        Pi1 values (dependent variable).
+
+    Returns
+    -------
+    dict
+        Fitted amplitude A, exponent alpha, R-squared, bootstrap standard
+        errors on A and alpha, 95% confidence interval on alpha, and sample size.
+    """
     logx = np.log10(x)
     logy = np.log10(y)
     A_fit = np.vstack([logx, np.ones_like(logx)]).T
     coeffs, residuals, _, _ = np.linalg.lstsq(A_fit, logy, rcond=None)
     alpha, logA = coeffs[0], coeffs[1]
     A = 10**logA
+    # Predicted values in linear space for R² calculation
     pred = 10 ** (alpha * logx + logA)
     ss_res = np.sum((logy - np.log10(pred)) ** 2)
     ss_tot = np.sum((logy - np.mean(logy)) ** 2)
     r2 = 1 - ss_res / ss_tot if ss_tot > 0 else 0
 
     # Bootstrap uncertainty
+    # Resample data with replacement to estimate error on fitted parameters
     n_boot = 1000
     alphas = []
     As = []
@@ -78,6 +97,20 @@ def fit_power_law(x, y):
 
 
 def main():
+    """Orchestrate morphology-stratified analysis of the Pi1-Pi2 relation.
+
+    Pipeline
+    --------
+    1. Load SPARC data with Hubble-type metadata.
+    2. Fit global power-law Pi1 = A * Pi2^alpha.
+    3. Compute per-galaxy residuals from the global fit.
+    4. Correlate residuals with galaxy properties (T-type, Vflat, Q, ...).
+    5. Fit power-laws stratified by morphology (early/intermediate/late).
+    6. Statistically compare slopes across morphological classes.
+    7. Check robustness against quality flag cuts.
+    8. Explore continuous T-type gradient in per-galaxy alpha.
+    9. Save results to JSON.
+    """
     print("=" * 70)
     print("Morphology and Residual Analysis of Pi1-Pi2 Relation")
     print("=" * 70)
@@ -125,6 +158,8 @@ def main():
     ).reset_index()
 
     # Compute gas fraction from ring-level data
+    # f_gas = Vgas / (Vgas + Vdisk + Vbul) — the fraction of baryonic
+    # rotation support contributed by gas (HI + He).
     gas_by_gal = df.groupby("ID").agg(
         Vgas_mean=("Vgas", "mean"),
         Vdisk_mean=("Vdisk", "mean"),
@@ -135,14 +170,14 @@ def main():
     )
     gal_summary = gal_summary.merge(gas_by_gal[["ID", "f_gas"]], on="ID")
 
-    # DM fraction per galaxy
+    # DM fraction per galaxy (median of ring-level f_dm)
     dmfrac_gal = df.groupby("ID").agg(f_dm=("f_dm", "median")).reset_index()
     gal_summary = gal_summary.merge(dmfrac_gal, on="ID")
 
     # Compute Sigma_bar (baryonic surface density) per galaxy
+    # Sigma_bar = M/L_disk * SB_disk + M/L_bul * SB_bul  [M_sun/pc^2]
+    # Uses the same global M/L values as load_sparc_with_metadata (0.47, 1.04)
     print("\n[3b] Computing baryonic surface density Sigma_bar...")
-    # Sigma_bar = ml_disk * SBdisk + ml_bul * SBbul  (M_sun/pc^2)
-    # Using same global M/L as load_sparc_with_metadata
     ML_DISK, ML_BUL = 0.47, 1.04
     df["Sigma_bar"] = ML_DISK * df["SBdisk"] + ML_BUL * df["SBbul"]
     Sigma_bar_gal = df.groupby("ID")["Sigma_bar"].median().reset_index()
@@ -258,7 +293,7 @@ def main():
             if len(subset) > 3:
                 print(f"  {cls_name:15s}: mean alpha = {subset['alpha'].mean():.4f} +/- {subset['alpha'].std():.4f} (n={len(subset)})")
 
-    # 9. Build results
+    # 9. Build results dictionary for JSON serialization
     results = {
         "metadata": {
             "n_points": int(len(df)),

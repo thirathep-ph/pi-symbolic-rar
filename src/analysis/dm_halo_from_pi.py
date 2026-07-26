@@ -28,7 +28,6 @@ FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 from src.data.load_sparc import (
     parse_mass_models,
     compute_derived_quantities,
-    compute_pi_groups,
     A0,
     KPC_TO_M,
     KM_S_TO_M_S,
@@ -51,19 +50,44 @@ def predict_vdm_from_pi(Vbar, R):
     Π₁ = V_DM / V_bar = A · Π₂^α
     Π₂ = g_bar / a₀ = (V_bar² / R) / a₀
 
-    Returns V_DM in km/s.
+    Parameters
+    ----------
+    Vbar : float or np.ndarray
+        Baryonic circular velocity (km/s).
+    R : float or np.ndarray
+        Radius (kpc).
+
+    Returns
+    -------
+    float or np.ndarray
+        Predicted dark-matter circular velocity V_DM (km/s).
     """
-    # V_bar in km/s, R in kpc
-    # g_bar = V_bar² / R  (need conversion to m/s²)
+    # Convert baryonic acceleration to m/s²:  g_bar = Vbar² / R
     g_bar = (Vbar * KM_S_TO_M_S) ** 2 / (R * KPC_TO_M)
-    Pi2 = g_bar / A0
-    Pi1 = A_PI * Pi2 ** ALPHA_PI
-    Vdm_pred = Pi1 * Vbar
+    Pi2 = g_bar / A0  # Milgrom acceleration scale normalisation
+    Pi1 = A_PI * Pi2 ** ALPHA_PI  # universal function: Pi1 = 0.746 * Pi2^{-0.298}
+    Vdm_pred = Pi1 * Vbar  # invert Pi1 = Vdm / Vbar
     return Vdm_pred
 
 
 def enclosed_mass(r_kpc, v_kms):
-    """Enclosed mass M(<r) from V_circ. Returns M_sun."""
+    """Enclosed mass M(<r) from circular velocity at radius r.
+
+    M(<r) = r * V_circ² / G   (spherical symmetry assumed).
+
+    Parameters
+    ----------
+    r_kpc : float or np.ndarray
+        Radius (kpc).
+    v_kms : float or np.ndarray
+        Circular velocity (km/s) at *r_kpc*.
+
+    Returns
+    -------
+    float or np.ndarray
+        Enclosed mass (M_sun).
+    """
+    # Convert to SI units: r [m], v [m/s], then M(<r) = r v² / G, finally Msun
     r_m = r_kpc * KPC_TO_M
     v_ms = v_kms * KM_S_TO_M_S
     return r_m * v_ms ** 2 / G / MSUN
@@ -72,9 +96,21 @@ def enclosed_mass(r_kpc, v_kms):
 def dm_density(r_kpc, m_dm):
     """Compute ρ_DM(r) from enclosed mass profile via numerical derivative.
 
-    ρ(r) = (1 / 4πr²) · dM/dr
+    ρ(r) = (1 / 4πr²) · dM/dr   (spherical Jeans equation, isotropic).
 
     Uses central differences for interior points, forward/backward at edges.
+
+    Parameters
+    ----------
+    r_kpc : np.ndarray
+        Radii (kpc), sorted ascending.
+    m_dm : np.ndarray
+        Enclosed DM mass (M_sun) at each radius.
+
+    Returns
+    -------
+    np.ndarray
+        DM density ρ(r) in M_sun / m³.
     """
     r = np.asarray(r_kpc, dtype=float)
     M = np.asarray(m_dm, dtype=float)
@@ -98,8 +134,23 @@ def dm_density(r_kpc, m_dm):
 # -----------------------------------------------------------
 
 def nfw_vcirc(r, rho0, rs):
-    """NFW circular velocity in km/s.
-    V_circ² = 4πGρ₀r_s³ [ln(1+r/r_s) - (r/r_s)/(1+r/r_s)] / r
+    """NFW halo circular velocity at radius *r*.
+
+    V_circ² = 4πG ρ₀ r_s³ [ln(1 + r/r_s) - (r/r_s)/(1 + r/r_s)] / r
+
+    Parameters
+    ----------
+    r : np.ndarray
+        Radii (kpc) where the velocity is evaluated.
+    rho0 : float
+        NFW characteristic density (M_sun / kpc³).
+    rs : float
+        NFW scale radius (kpc).
+
+    Returns
+    -------
+    np.ndarray
+        Circular velocity (km/s).
     """
     x = r / rs
     M_nfw = 4 * np.pi * rho0 * rs ** 3 * (KPC_TO_M ** 3) * (np.log(1 + x) - x / (1 + x))
@@ -108,8 +159,24 @@ def nfw_vcirc(r, rho0, rs):
     return np.sqrt(np.maximum(v2_ms, 0))
 
 def burkert_vcirc(r, rho0, r0):
-    """Burkert circular velocity in km/s.
-    V_circ² = 2πGρ₀r₀³ [ln(1+r/r₀) - arctan(r/r₀) + 0.5*ln(1+(r/r₀)²)] / r
+    """Burkert halo circular velocity at radius *r*.
+
+    V_circ² = 2πG ρ₀ r₀³ [ln(1 + r/r₀) - arctan(r/r₀)
+                          + 0.5 ln(1 + (r/r₀)²)] / r
+
+    Parameters
+    ----------
+    r : np.ndarray
+        Radii (kpc) where the velocity is evaluated.
+    rho0 : float
+        Burkert characteristic density (M_sun / kpc³).
+    r0 : float
+        Burkert core radius (kpc).
+
+    Returns
+    -------
+    np.ndarray
+        Circular velocity (km/s).
     """
     x = r / r0
     M_burk = 2 * np.pi * rho0 * r0 ** 3 * (KPC_TO_M ** 3) * (
@@ -125,7 +192,17 @@ def burkert_vcirc(r, rho0, r0):
 # -----------------------------------------------------------
 
 def load_deep_profiles():
-    """Load per-galaxy profile fits from deep_profile_analysis.csv."""
+    """Load per-galaxy best-fit NFW / Burkert profiles from disk.
+
+    Reads the CSV produced by ``deep_profile_analysis.py`` containing
+    best-fit parameters (ρ₀, r_s, r₀) for each SPARC galaxy.
+
+    Returns
+    -------
+    pd.DataFrame or None
+        DataFrame with columns ``ID``, ``NFW_rho0``, ``NFW_rs``,
+        ``Burkert_rho0``, ``Burkert_r0``, or None if the file is missing.
+    """
     path = PROJECT_ROOT / "output" / "deep_profile_analysis.csv"
     if not path.exists():
         print(f"  WARNING: {path} not found. Profile comparison will be skipped.")
@@ -140,29 +217,44 @@ def load_deep_profiles():
 # -----------------------------------------------------------
 
 def analyze_galaxy(gal_id, gal_data, profiles_df=None):
-    """Analyze one galaxy: predict V_DM from Pi, compare with profiles."""
+    """Analyze one galaxy: predict V_DM from Pi, compute ρ_DM, compare with true.
+
+    Parameters
+    ----------
+    gal_id : str
+        Galaxy identifier (e.g. ``"NGC2403"``).
+    gal_data : pd.DataFrame
+        Rows for this galaxy from the SPARC mass-models table.
+    profiles_df : pd.DataFrame or None, optional
+        Best-fit profile parameters (used only in figure generation, not here).
+
+    Returns
+    -------
+    dict
+        Nested dictionary with keys ``id``, ``r``, ``Vbar``, ``Vobs``,
+        ``Vdm_true``, ``Vdm_pred``, ``rho_pred``, ``rho_true``,
+        ``Mdm_pred``, ``Mdm_true`` (each a list of floats).
+    """
     r = gal_data["R"].values
     Vbar = gal_data["Vbar"].values
     Vobs = gal_data["Vobs"].values
     Vdm_true = gal_data["Vdm"].values
 
-    # Sort by radius
+    # Sort by radius (required for numerical derivative in dm_density)
     idx = np.argsort(r)
     r = r[idx]
     Vbar = Vbar[idx]
     Vobs = Vobs[idx]
     Vdm_true = Vdm_true[idx]
 
-    # Predict V_DM from universal function
+    # Predict V_DM from inverted Pi universal function
     Vdm_pred = predict_vdm_from_pi(Vbar, r)
 
-    # Enclosed mass from predicted V_DM
+    # Enclosed mass from predicted V_DM -> density via spherical Jeans
     Mdm_pred = enclosed_mass(r, Vdm_pred)
-
-    # DM density
     rho_pred = dm_density(r, Mdm_pred)
 
-    # Enclosed mass from true V_DM
+    # Same pipeline for the observed V_DM (for comparison)
     Mdm_true = enclosed_mass(r, Vdm_true)
     rho_true = dm_density(r, Mdm_true)
 
@@ -185,7 +277,20 @@ def analyze_galaxy(gal_id, gal_data, profiles_df=None):
 # -----------------------------------------------------------
 
 def plot_galaxy_comparison(gal_results, profiles_df, n_repr=6):
-    """Plot representative galaxies comparing predicted vs fitted DM profiles."""
+    """Plot V_DM (top row) and ρ_DM (bottom row) for representative galaxies.
+
+    Selects galaxies with the widest radial coverage.  Overlays best-fit
+    NFW (blue) and Burkert (green) profiles when *profiles_df* is available.
+
+    Parameters
+    ----------
+    gal_results : dict
+        Output of :func:`analyze_galaxy` keyed by galaxy ID.
+    profiles_df : pd.DataFrame or None
+        Best-fit profile parameters from :func:`load_deep_profiles`.
+    n_repr : int, optional
+        Number of representative galaxies to plot (default 6).
+    """
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -194,7 +299,7 @@ def plot_galaxy_comparison(gal_results, profiles_df, n_repr=6):
         print("  matplotlib not available, skipping figures")
         return
 
-    # Select galaxies with wide radius coverage
+    # Pick galaxies with the most radial bins (best-sampled rotation curves)
     gal_list = list(gal_results.values())
     gal_list.sort(key=lambda g: len(g["r"]), reverse=True)
     selected = gal_list[:n_repr]
@@ -230,7 +335,7 @@ def plot_galaxy_comparison(gal_results, profiles_df, n_repr=6):
         ax.set_xlabel("R (kpc)")
         ax.set_ylabel("ρ_DM (M_sun / m^3)")
 
-        # Overlay best-fit NFW/Burkert if available
+        # Overlay best-fit NFW / Burkert profiles from deep_profile_analysis
         if profiles_df is not None and gid in profiles_df["ID"].values:
             gp = profiles_df[profiles_df["ID"] == gid].iloc[0]
             r_fit = np.logspace(np.log10(r.min() * 0.5), np.log10(r.max() * 2), 100)
@@ -257,7 +362,20 @@ def plot_galaxy_comparison(gal_results, profiles_df, n_repr=6):
 
 
 def plot_summary(gal_results, profiles_df):
-    """Plot summary statistics."""
+    """Plot per-galaxy R² histogram and global V_DM scatter plot.
+
+    Parameters
+    ----------
+    gal_results : dict
+        Output of :func:`analyze_galaxy` keyed by galaxy ID.
+    profiles_df : pd.DataFrame or None
+        Unused; kept for uniform calling convention.
+
+    Returns
+    -------
+    dict
+        ``{"median_r2": float, "mean_r2": float, "n_galaxies": int}``.
+    """
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -265,13 +383,13 @@ def plot_summary(gal_results, profiles_df):
     except ImportError:
         return
 
-    # Per-galaxy R² between predicted and true V_DM
+    # Compute per-galaxy R² between predicted and true V_DM
     r2_vals = []
     for gid, gal in gal_results.items():
         true = np.array(gal["Vdm_true"])
         pred = np.array(gal["Vdm_pred"])
         valid = (true > 0) & (pred > 0) & np.isfinite(true) & np.isfinite(pred)
-        if valid.sum() < 3:
+        if valid.sum() < 3:  # too few points for meaningful R²
             continue
         ss_res = np.sum((true[valid] - pred[valid]) ** 2)
         ss_tot = np.sum((true[valid] - np.mean(true[valid])) ** 2)
@@ -294,7 +412,7 @@ def plot_summary(gal_results, profiles_df):
     ax.set_ylabel("Number of galaxies")
     ax.legend()
 
-    # V_DM scatter
+    # Global V_DM scatter plot with 1:1 line
     ax = axes[1]
     all_true = []
     all_pred = []
@@ -323,7 +441,16 @@ def plot_summary(gal_results, profiles_df):
 
 
 def plot_mass_comparison(gal_results):
-    """Compare enclosed DM mass profiles."""
+    """Plot enclosed DM mass profiles and V_DM prediction ratio.
+
+    Left panel: M_DM(<R) for the first 15 galaxies (predicted in red,
+    true in black).  Right panel: V_DM_pred / V_DM_true on log-radius axes.
+
+    Parameters
+    ----------
+    gal_results : dict
+        Output of :func:`analyze_galaxy` keyed by galaxy ID.
+    """
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -351,7 +478,7 @@ def plot_mass_comparison(gal_results):
     for gid, gal in list(gal_results.items())[:15]:
         r = np.array(gal["r"])
         M_pred = np.array(gal["Mdm_pred"])
-        ratio = np.array(gal["Vdm_pred"]) / np.maximum(np.array(gal["Vdm_true"]), 1)
+        ratio = np.array(gal["Vdm_pred"]) / np.maximum(np.array(gal["Vdm_true"]), 1)  # floor at 1 km/s
         valid = (r > 0) & np.isfinite(ratio) & (ratio > 0)
         if valid.sum() < 3:
             continue
@@ -374,6 +501,13 @@ def plot_mass_comparison(gal_results):
 # -----------------------------------------------------------
 
 def main():
+    """Run the full DM-from-Pi prediction pipeline for all SPARC galaxies.
+
+    Loads SPARC mass models, predicts V_DM via the inverted universal
+    function, computes ρ_DM via the spherical Jeans equation, generates
+    three publication figures, and writes ``dm_halo_from_pi_results.json``
+    to the output directory.
+    """
     print("=" * 70)
     print("DM Halo Prediction from Universal Function")
     print(f"  Pi1 = {A_PI} * Pi2^{ALPHA_PI}")
@@ -400,6 +534,7 @@ def main():
             result = analyze_galaxy(gal_id, gal_data, profiles_df)
             gal_results[gal_id] = result
         except Exception as e:
+            # Catch per-galaxy failures so one bad galaxy doesn't abort the whole run
             print(f"  Skipping {gal_id}: {e}")
 
     print(f"  Successfully analyzed {len(gal_results)} galaxies")
@@ -453,7 +588,7 @@ def main():
 
     output_path = OUTPUT_DIR / "dm_halo_from_pi_results.json"
     with open(output_path, "w") as f:
-        json.dump(results, f, indent=2, default=str)
+        json.dump(results, f, indent=2, default=str)  # default=str handles numpy types
     print(f"\n  Results saved: {output_path}")
     print("=" * 70)
 

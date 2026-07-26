@@ -21,21 +21,12 @@ env/
 .DS_Store
 Thumbs.db
 
-# SPARC raw data
-data/sparc/*.mrt
-
 # MaNGA large files
 data/manga/*.fits
 data/sami/*.fits
 
-# Generated figures
-output/figures/*.pdf
-output/figures/*.png
-
-# Other generated output
-output/tables/
-output/models/
-output/pysr/
+# Generated output (all)
+output/
 outputs/
 
 # Pickled models
@@ -53,7 +44,6 @@ paper/*.out
 paper/*.synctex.gz
 paper/*.fls
 paper/*.fdb_latexmk
-paper/*.pdf
 
 # Analysis output
 src/output/
@@ -64,6 +54,7 @@ src/output/
 # Source lists
 src_files.txt
 
-# Generated JSON/CSV outputs
-output/*.json
-output/*.csv
+# Internal planning (not for public)
+archive/
+plans/
+SUMMARY.md
