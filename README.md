@@ -1,4 +1,4 @@
-# SymRot — Symbolic Regression of SPARC Rotation Curves
+# Pi-Symbolic-RAR — Symbolic Regression of the Radial Acceleration Relation
 
 Data-driven discovery of the dark matter-baryon scaling relation in SPARC galaxies using dimensional analysis (Buckingham Pi theorem) and symbolic regression (PySR).
 
@@ -27,7 +27,7 @@ Thirathep N. Phiankham — *SciPost Astronomy Core (Q1), submitted*
 ## Project Structure
 
 ```
-symrot/
+pi-symbolic-rar/
 ├── src/
 │   ├── analysis/        # 43 analysis scripts
 │   ├── data/            # SPARC/MaNGA data loaders
@@ -64,11 +64,11 @@ python reproduce_all.py
 ## Citation
 
 ```bibtex
-@software{thirathep_symrot_2026,
+@software{thirathep_pi_symbolic_rar_2026,
   author = {Thirathep, N. Phiankham},
-  title = {SymRot: Symbolic Regression of Rotation Curves},
+  title = {Pi-Symbolic-RAR: Symbolic Regression of the Radial Acceleration Relation},
   year = {2026},
-  url = {https://github.com/thirathep-ph/SymRot}
+  url = {https://github.com/thirathep-ph/pi-symbolic-rar}
 }
 ```
 
