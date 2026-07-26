@@ -18,7 +18,22 @@ RHOCRIT = 127.0
 
 
 def mstar_to_m200(Mstar):
-    """Solve Moster+2013 implicit eq: Mstar = M200 * 2N / [(M1/M200)^b + (M200/M1)^g]"""
+    """Infer halo mass M200 from stellar mass using the Moster+2013 STHM relation.
+
+    Solves the double-power-law parametrization:
+        Mstar = M200 * 2N / [(M1/M200)^b + (M200/M1)^g]
+    for M200 via bisection.
+
+    Parameters
+    ----------
+    Mstar : float or np.ndarray
+        Stellar mass in solar masses.
+
+    Returns
+    -------
+    float or np.ndarray
+        Halo mass M200 in solar masses.
+    """
     N, beta, gamma_v, logM1 = 0.0281, 1.068, 0.611, 11.59
     M1 = 10**logM1
     if np.ndim(Mstar) == 0:
@@ -45,6 +60,20 @@ def mstar_to_m200(Mstar):
 
 
 def concentration(M200):
+    """Concentration-mass relation from Dutton & Maccio 2014.
+
+    Returns c200 given M200 using a broken power-law in log-space.
+
+    Parameters
+    ----------
+    M200 : float or np.ndarray
+        Halo mass in solar masses.
+
+    Returns
+    -------
+    float or np.ndarray
+        Concentration c200, clipped to [2, 40].
+    """
     logM = np.log10(np.maximum(M200, 1e8) / 1e12)
     a, b = 0.520, -0.071
     return np.clip(10**(a + b * logM), 2, 40)
@@ -52,7 +81,23 @@ def concentration(M200):
 
 def dicintio_inner_slope(Mstar, M200):
     """Inner DM slope gamma from Di Cintio+2014, derived from NIHAO simulations.
-    At X=Mstar/M200: 1e-4->0.2, 3e-4->0.3, 1e-3->0.4, 1e-2->0.7, 1e-1->1.0"""
+
+    At X = Mstar/M200:
+        1e-4 -> 0.2, 3e-4 -> 0.3, 1e-3 -> 0.4, 1e-2 -> 0.7, 1e-1 -> 1.0
+    Uses the exponential parametrization gamma = 1.0 - 0.8 * exp(-(X/0.002)^0.3).
+
+    Parameters
+    ----------
+    Mstar : float
+        Stellar mass in solar masses.
+    M200 : float
+        Halo mass in solar masses.
+
+    Returns
+    -------
+    float
+        Inner slope gamma, clipped to [0.05, 1.0].
+    """
     X = Mstar / M200
     X = np.maximum(X, 1e-6)
     gamma = 1.0 - 0.8 * np.exp(-(X / 0.002)**0.3)
@@ -60,7 +105,28 @@ def dicintio_inner_slope(Mstar, M200):
 
 
 def compute_dm_profile(r_grid, M200, c200, gamma):
-    """Compute cumulative DM mass M(<r) for Zhao profile."""
+    """Compute cumulative DM mass M(<r) for a Zhao (generalized NFW) profile.
+
+    Integrates the density profile:
+        rho(r) = rho0 * (r/rs)^(-gamma) * (1 + r/rs)^(-(3 - gamma))
+    from the centre outward to obtain M(<r).
+
+    Parameters
+    ----------
+    r_grid : np.ndarray
+        Radial grid in kpc.
+    M200 : float
+        Halo mass in solar masses.
+    c200 : float
+        Concentration parameter.
+    gamma : float
+        Inner slope of the density profile.
+
+    Returns
+    -------
+    np.ndarray
+        Cumulative mass M(<r) at each point in r_grid.
+    """
     R200 = (3 * M200 / (4 * np.pi * 200 * RHOCRIT))**(1 / 3)
     rs = R200 / c200
     x = r_grid / rs
@@ -74,6 +140,24 @@ def compute_dm_profile(r_grid, M200, c200, gamma):
 
 
 def _disk_vcirc(r, Md, Rd):
+    """Rotation curve contribution from an exponential disk (Freeman 1970).
+
+    Uses the Freeman (1970) formula with modified Bessel functions.
+
+    Parameters
+    ----------
+    r : float or np.ndarray
+        Radius in kpc.
+    Md : float
+        Disk mass in solar masses.
+    Rd : float
+        Disk scale length in kpc.
+
+    Returns
+    -------
+    float or np.ndarray
+        Circular velocity in km/s.
+    """
     y = np.maximum(r / (2 * Rd), 1e-10)
     I0 = iv(0, y)
     I1 = iv(1, y)
@@ -85,11 +169,50 @@ def _disk_vcirc(r, Md, Rd):
 
 
 def _bulge_vcirc(r, Mb, a):
+    """Rotation curve contribution from a Hernquist (1990) bulge profile.
+
+    Uses the Hernquist (1990) formula for a spherical bulge component.
+
+    Parameters
+    ----------
+    r : float or np.ndarray
+        Radius in kpc.
+    Mb : float
+        Bulge mass in solar masses.
+    a : float
+        Hernquist scale length in kpc.
+
+    Returns
+    -------
+    float or np.ndarray
+        Circular velocity in km/s.
+    """
     x = np.maximum(r / a, 1e-10)
     return np.sqrt(G * Mb / a * x / (1 + x)**2)
 
 
 def predict_galaxy(Mstar, Re, BT=0.3):
+    """Predict Pi1 and Pi2 for a galaxy using the baryonification model.
+
+    Constructs a full mass model (exponential disk + Hernquist bulge +
+    generalized NFW DM halo with Di Cintio+2014 feedback) and computes
+    the circular velocity at the effective radius Re.
+
+    Parameters
+    ----------
+    Mstar : float
+        Stellar mass in solar masses.
+    Re : float
+        Effective (half-light) radius in kpc.
+    BT : float, optional
+        Bulge-to-total mass ratio (default 0.3).
+
+    Returns
+    -------
+    tuple
+        (r_eval, Pi1, Pi2, info, r_grid, Vbar_grid, Vdm_grid)
+        where info is a dict of intermediate physical quantities.
+    """
     M200 = mstar_to_m200(Mstar)
     c200 = concentration(M200)
     gamma = dicintio_inner_slope(Mstar, M200)
@@ -138,9 +261,11 @@ if __name__ == "__main__":
     print("Baryonification Model (Di Cintio+2014 feedback)")
     print("=" * 60)
 
+    # Grid of stellar masses and effective radii spanning the SPARC range
     Mstar_grid = np.logspace(8, 11.5, 40)
     Re_grid = np.logspace(0.2, 1.3, 15)
 
+    # Accumulate Pi1-Pi2 predictions at Re and across the full radial grid
     all_Pi1_Re, all_Pi2_Re = [], []
     full_grid_Pi1, full_grid_Pi2 = [], []
     gal_list = []
@@ -164,6 +289,7 @@ if __name__ == "__main__":
             full_grid_Pi2.extend(list(Pi2_full[ok]))
             gal_list.append({**info, "Mstar": float(Mstar), "Pi1": float(Pi1), "Pi2": float(Pi2)})
 
+    # Fit power-law to predicted values at Re
     Pi1_Re, Pi2_Re = np.array(all_Pi1_Re), np.array(all_Pi2_Re)
     logPi1 = np.log10(np.maximum(Pi1_Re, 1e-10))
     logPi2 = np.log10(np.maximum(Pi2_Re, 1e-10))
@@ -180,6 +306,7 @@ if __name__ == "__main__":
     A_f, alpha_f = np.polyfit(logPi2_f[ok_f], logPi1_f[ok_f], 1)
     print(f"Predicted (full grid): Pi1 = 10^{A_f:.3f} x Pi2^{alpha_f:.3f}  |  {len(Pi1_full)} points")
 
+    # Load observed SPARC data for comparison with model predictions
     import pandas as pd
     df_obs = pd.read_csv(Path("output") / "cross_survey_pi.csv")
     logPi2_o = np.log10(df_obs["Pi2"].values)

@@ -19,7 +19,6 @@ import warnings
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from scipy.optimize import curve_fit
 
 warnings.filterwarnings("ignore")
@@ -36,7 +35,20 @@ A0 = 1.2e-10  # m/s^2
 
 
 def r_squared(y_obs: np.ndarray, y_pred: np.ndarray) -> float:
-    """Compute coefficient of determination R^2."""
+    """Compute the coefficient of determination (R^2) for predicted vs observed values.
+
+    Parameters
+    ----------
+    y_obs : np.ndarray
+        Observed (true) values.
+    y_pred : np.ndarray
+        Predicted values from the model.
+
+    Returns
+    -------
+    float
+        R^2 in [0, 1]; 1 = perfect fit, 0 = no predictive skill.
+    """
     ss_res = np.sum((y_obs - y_pred) ** 2)
     ss_tot = np.sum((y_obs - np.mean(y_obs)) ** 2)
     if ss_tot == 0:
@@ -45,7 +57,28 @@ def r_squared(y_obs: np.ndarray, y_pred: np.ndarray) -> float:
 
 
 def bin_by_pi2(Pi2: np.ndarray, Pi1: np.ndarray, n_bins: int = 40):
-    """Bin data by Pi2 (log-spaced) and return bin centres, mean Pi1, std Pi2, counts."""
+    """Bin Pi1 by Pi2 using log-spaced bins and compute per-bin statistics.
+
+    Geometric-mean bin centres are used to preserve log-space symmetry.
+    Bins with fewer than 3 data points are discarded.
+
+    Parameters
+    ----------
+    Pi2 : np.ndarray
+        Pi2 values (g_bar / a0) used as the binning variable.
+    Pi1 : np.ndarray
+        Pi1 values (V_DM / V_baryon) to average within bins.
+    n_bins : int, optional
+        Number of log-spaced bins (default 40).
+
+    Returns
+    -------
+    tuple of np.ndarray
+        centres -- geometric-mean Pi2 of each bin
+        means   -- median Pi1 in each bin
+        stds    -- standard deviation of Pi1 in each bin
+        counts  -- number of data points per bin
+    """
     lo = max(Pi2.min(), 1e-4)
     hi = Pi2.max()
     edges = np.logspace(np.log10(lo), np.log10(hi), n_bins + 1)
@@ -69,7 +102,20 @@ def bin_by_pi2(Pi2: np.ndarray, Pi1: np.ndarray, n_bins: int = 40):
 
 
 def fit_power_law(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
-    """Pi1 = A * Pi2^alpha"""
+    """Fit a simple power law: Pi1 = A * Pi2^alpha.
+
+    Parameters
+    ----------
+    Pi2_c : np.ndarray
+        Bin-centre Pi2 values.
+    Pi1_m : np.ndarray
+        Mean Pi1 values per bin.
+
+    Returns
+    -------
+    dict
+        Form string, fitted parameters {'A', 'alpha'}, and R^2.
+    """
 
     def fn(x, A, alpha):
         return A * x ** alpha
@@ -84,7 +130,23 @@ def fit_power_law(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
 
 
 def fit_mond_interp(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
-    """Pi1 = A * Pi2^(-1/4) * (1 + Pi2^(1/2))^(-1/2)"""
+    """Fit the MOND-inspired interpolation form: Pi1 = A * Pi2^(-1/4) * (1 + Pi2^(1/2))^(-1/2).
+
+    Derived from the standard MOND interpolating function nu(y) = 1/sqrt(1 + 1/y)
+    recast in Pi-space.
+
+    Parameters
+    ----------
+    Pi2_c : np.ndarray
+        Bin-centre Pi2 values.
+    Pi1_m : np.ndarray
+        Mean Pi1 values per bin.
+
+    Returns
+    -------
+    dict
+        Form string, fitted parameter {'A'}, and R^2.
+    """
 
     def fn(x, A):
         return A * x ** (-0.25) * (1.0 + x ** 0.5) ** (-0.5)
@@ -99,7 +161,23 @@ def fit_mond_interp(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
 
 
 def fit_generalized(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
-    """Pi1 = A * Pi2^(-alpha) * (1 + Pi2^beta)^gamma"""
+    """Fit a generalized 4-parameter form: Pi1 = A * Pi2^(-alpha) * (1 + Pi2^beta)^gamma.
+
+    Nests the MOND interpolation function (beta=1/2, gamma=-1/2) and the simple
+    power law (gamma=0) as special cases, letting the data select the best shape.
+
+    Parameters
+    ----------
+    Pi2_c : np.ndarray
+        Bin-centre Pi2 values.
+    Pi1_m : np.ndarray
+        Mean Pi1 values per bin.
+
+    Returns
+    -------
+    dict
+        Form string, fitted parameters {'A', 'alpha', 'beta', 'gamma'}, and R^2.
+    """
 
     def fn(x, A, alpha, beta, gamma):
         return A * x ** (-alpha) * (1.0 + x ** beta) ** gamma
@@ -126,7 +204,20 @@ def fit_generalized(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
 
 
 def fit_log(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
-    """Pi1 = A * log10(Pi2) + B"""
+    """Fit a logarithmic form: Pi1 = A * log10(Pi2) + B.
+
+    Parameters
+    ----------
+    Pi2_c : np.ndarray
+        Bin-centre Pi2 values.
+    Pi1_m : np.ndarray
+        Mean Pi1 values per bin.
+
+    Returns
+    -------
+    dict
+        Form string, fitted parameters {'A', 'B'}, and R^2.
+    """
 
     def fn(x, A, B):
         return A * np.log10(x) + B
@@ -141,7 +232,23 @@ def fit_log(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
 
 
 def fit_pysr(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
-    """Pi1 = sqrt((log10(Pi2) + c1) * (c2 - 1/Pi2))"""
+    """Fit a PySR-discovered form: Pi1 = sqrt((log10(Pi2) + c1) * (c2 - 1/Pi2)).
+
+    Discovered via symbolic regression; includes a numerical clamp to prevent
+    negative arguments under the square root.
+
+    Parameters
+    ----------
+    Pi2_c : np.ndarray
+        Bin-centre Pi2 values.
+    Pi1_m : np.ndarray
+        Mean Pi1 values per bin.
+
+    Returns
+    -------
+    dict
+        Form string, fitted parameters {'c1', 'c2'}, and R^2.
+    """
 
     def fn(x, c1, c2):
         inner = (np.log10(x) + c1) * (c2 - 1.0 / (x + 1e-30))
@@ -157,6 +264,16 @@ def fit_pysr(Pi2_c: np.ndarray, Pi1_m: np.ndarray):
 
 
 def main():
+    """Orchestrate the full universal function fitting pipeline.
+
+    Steps
+    -----
+    1. Load SPARC mass models and compute derived quantities.
+    2. Compute dimensionless Pi groups: Pi1 = V_DM / V_b, Pi2 = g_bar / a0.
+    3. Bin data by Pi2 to suppress individual-galaxy scatter.
+    4. Fit five functional forms (power law, MOND, generalized, log, PySR).
+    5. Select the best model by R^2 and save results to JSON.
+    """
     data_path = PROJECT_ROOT / "data" / "sparc" / "MassModels_Lelli2016c.mrt"
 
     print("=" * 60)
@@ -168,9 +285,9 @@ def main():
     df = parse_mass_models(str(data_path))
     df_ml = compute_derived_quantities(df, ml_disk=0.47, ml_bul=1.04)
 
-    # Keep only points with valid DM velocity
+    # Keep only points with valid DM velocity (positive Vdm ensures well-defined Pi1)
     mask = df_ml["Vdm"].notna() & (df_ml["Vdm"] > 0)
-    dm = df_ml[mask].copy()
+    dm = df_ml[mask].copy()  # Restrict to galaxies with well-measured DM rotation curves
     print(f"  Data points with valid V_DM: {len(dm)}")
 
     # 2. Compute Pi groups
@@ -179,8 +296,8 @@ def main():
     Vb = dm["Vbar"].values  # km/s
     g_bar = dm["g_bar"].values  # m/s^2
 
-    Pi1 = Vdm / (Vb + 1e-30)
-    Pi2 = g_bar / A0
+    Pi1 = Vdm / (Vb + 1e-30)  # DM-to-baryon velocity ratio
+    Pi2 = g_bar / A0  # Baryonic acceleration normalized to the MOND scale
 
     valid = (
         np.isfinite(Pi1)
@@ -190,7 +307,7 @@ def main():
         & (Pi1 < 50)
     )
     Pi1 = Pi1[valid]
-    Pi2 = Pi2[valid]
+    Pi2 = Pi2[valid]  # Pi1 < 50 removes extreme outliers where V_DM >> V_baryon
     print(f"  Valid points: {len(Pi1)}")
     print(f"  Pi1 (V_DM/V_b): median={np.median(Pi1):.3f}, mean={np.mean(Pi1):.3f}")
     print(
@@ -198,12 +315,12 @@ def main():
         f"range=[{Pi2.min():.3e}, {Pi2.max():.3e}]"
     )
 
-    # 3. Bin by Pi2
+    # 3. Bin by Pi2 -- log-spaced bins suppress individual-galaxy scatter
     print("\n[3/5] Binning data by Pi2...")
     Pi2_c, Pi1_m, Pi1_s, counts = bin_by_pi2(Pi2, Pi1, n_bins=40)
     print(f"  Bins used: {len(Pi2_c)}")
 
-    # 4. Fit functional forms
+    # 4. Fit functional forms -- each encodes a different DM-baryon coupling assumption
     print("\n[4/5] Fitting functional forms...")
     fit_fns = {
         "power_law": fit_power_law,

@@ -11,7 +11,7 @@ import warnings
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import curve_fit, minimize
+from scipy.optimize import curve_fit
 from scipy.stats import pearsonr
 
 warnings.filterwarnings("ignore")
@@ -25,7 +25,22 @@ A0 = 1.2e-10
 
 
 def bic_aic(rss, n, k):
-    """Compute BIC and AIC from residual sum of squares."""
+    """Compute BIC and AIC from residual sum of squares.
+
+    Parameters
+    ----------
+    rss : float
+        Residual sum of squares.
+    n : int
+        Number of data points.
+    k : int
+        Number of model parameters.
+
+    Returns
+    -------
+    tuple
+        (BIC, AIC) — both set to infinity if n <= k or rss <= 0.
+    """
     if n <= k or rss <= 0:
         return np.inf, np.inf
     sigma2 = rss / n
@@ -36,7 +51,28 @@ def bic_aic(rss, n, k):
 
 
 def fit_model(x, y, func, p0, bounds=None):
-    """Fit model, return params, y_pred, rss, R2."""
+    """Fit an arbitrary model function via curve_fit.
+
+    Wraps scipy.optimize.curve_fit with generous convergence tolerances.
+
+    Parameters
+    ----------
+    x : np.ndarray
+        Independent variable.
+    y : np.ndarray
+        Dependent variable.
+    func : callable
+        Model function f(x, *params).
+    p0 : list
+        Initial parameter guesses.
+    bounds : tuple or None
+        (lower, upper) bounds on parameters.
+
+    Returns
+    -------
+    tuple
+        (popt, y_pred, rss, r2) or (None, None, inf, -inf) on failure.
+    """
     try:
         popt, _ = curve_fit(func, x, y, p0=p0, bounds=bounds,
                             maxfev=50000, ftol=1e-14, xtol=1e-14)
@@ -50,7 +86,20 @@ def fit_model(x, y, func, p0, bounds=None):
 
 
 def fit_power_log(x, y):
-    """Fit Pi1 = A * x^alpha using log-space linear regression."""
+    """Fit Pi1 = A * x^alpha using log-space linear regression (OLS).
+
+    Parameters
+    ----------
+    x : np.ndarray
+        Pi2 values (independent variable).
+    y : np.ndarray
+        Pi1 values (dependent variable).
+
+    Returns
+    -------
+    tuple
+        (popt, y_pred, rss, r2) where popt = [A, alpha].
+    """
     logx = np.log10(x)
     logy = np.log10(y)
     A_log = np.vstack([logx, np.ones_like(logx)]).T
@@ -64,7 +113,23 @@ def fit_power_log(x, y):
 
 
 def bin_data(Pi2, Pi1, n_bins=40):
-    """Log-spaced binning."""
+    """Bin data into log-spaced bins in Pi2, with median Pi1 per bin.
+
+    Parameters
+    ----------
+    Pi2 : np.ndarray
+        Independent variable (Pi2).
+    Pi1 : np.ndarray
+        Dependent variable (Pi1).
+    n_bins : int, optional
+        Number of log-spaced bins (default 40).
+
+    Returns
+    -------
+    tuple
+        (centres, means, stds, counts) — geometric centres, median Pi1,
+        standard deviation per bin, and bin counts.
+    """
     lo = max(Pi2.min(), 1e-4)
     hi = Pi2.max()
     edges = np.logspace(np.log10(lo), np.log10(hi), n_bins + 1)
@@ -81,7 +146,20 @@ def bin_data(Pi2, Pi1, n_bins=40):
 
 
 def compute_pi_groups(df_ml):
-    """Compute Pi1 = V_DM/V_b, Pi2 = g_bar/a0."""
+    """Compute Pi1 = V_DM/V_b and Pi2 = g_bar/a0 from a DataFrame.
+
+    Filters to positive, finite values with Pi1 < 50.
+
+    Parameters
+    ----------
+    df_ml : pd.DataFrame
+        DataFrame with columns Vdm, Vbar, g_bar.
+
+    Returns
+    -------
+    tuple
+        (Pi1, Pi2) arrays.
+    """
     mask = df_ml["Vdm"].notna() & (df_ml["Vdm"] > 0)
     dm = df_ml[mask].copy()
     Pi1 = dm["Vdm"].values / (dm["Vbar"].values + 1e-30)
@@ -91,6 +169,16 @@ def compute_pi_groups(df_ml):
 
 
 def main():
+    """Run the universal function validation suite.
+
+    Pipeline
+    --------
+    1. BIC/AIC comparison of competing models on binned data (n_bins=40).
+    2. Raw (unbinned) data fits for the same models.
+    3. Binning sensitivity test (n_bins = 20, 40, 60).
+    4. Residual analysis of the power-law fit.
+    5. Save results to JSON.
+    """
     data_path = PROJECT_ROOT / "data" / "sparc" / "MassModels_Lelli2016c.mrt"
     print("=" * 70)
     print("Universal Function Validation Suite")
@@ -102,6 +190,7 @@ def main():
     print(f"Data points: {len(Pi1)}")
 
     # === 1. BIC/AIC on binned data ===
+    # Bin the data and compare five models using information criteria
     print("\n" + "=" * 70)
     print("1. BIC/AIC Comparison (Binned Data, n_bins=40)")
     print("=" * 70)
@@ -110,16 +199,21 @@ def main():
     n_bins = len(Pi2_c)
     print(f"  Bins used: {n_bins}")
 
-    # Model definitions
+    # Model definitions — five functional forms compared via BIC/AIC
     def power_func(x, A, alpha):
+        """Simple power-law: Pi1 = A * Pi2^alpha."""
         return A * x ** alpha
     def generalized_func(x, A, alpha, beta, gamma):
+        """Generalized form: Pi1 = A * Pi2^(-a) * (1 + Pi2^b)^g."""
         return A * x ** (-alpha) * (1 + x ** beta) ** gamma
     def mond_interp_func(x, A):
+        """MOND interpolating function: Pi1 = A * Pi2^(-1/4) * (1+sqrt(Pi2))^(-1/2)."""
         return A * x ** (-0.25) * (1 + x ** 0.5) ** (-0.5)
     def mond_deep_func(x, A):
+        """MOND deep-MOND limit: Pi1 = A * Pi2^(-1/4)."""
         return A * x ** (-0.25)
     def log_func(x, A, B):
+        """Logarithmic form: Pi1 = A * log10(Pi2) + B."""
         return A * np.log10(x) + B
 
     models = {
@@ -167,6 +261,7 @@ def main():
         print(f"  Best by BIC: {best_bic}  |  Best by AIC: {best_aic}")
 
     # === 2. Raw (unbinned) data fit ===
+    # Fit all models directly to unbinned data to avoid binning biases
     print("\n" + "=" * 70)
     print("2. Raw Data Fit (No binning, all points)")
     print("=" * 70)
@@ -218,6 +313,7 @@ def main():
         print(f"  n_bins={n_bins:3d}  bins_used={n:3d}  A={A_val:.4f}  alpha={alpha_val:.4f}  R2={r2:.5f}")
 
     # === 4. Residual analysis ===
+    # Check for trends in residuals against log(Pi2) and autocorrelation
     print("\n" + "=" * 70)
     print("4. Residual Analysis (Power law on binned data)")
     print("=" * 70)
@@ -247,6 +343,7 @@ def main():
                       "autocorr": float(np.corrcoef(residuals[:-1], residuals[1:])[0, 1])},
     }
 
+    # Save compiled results to JSON
     output_path = PROJECT_ROOT / "output" / "validate_universal_function.json"
     with open(output_path, "w") as f:
         json.dump(output, f, indent=2, default=str)
