@@ -1,0 +1,29 @@
+name: Compile Paper
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ["paper/**"]
+  pull_request:
+    branches: [main]
+    paths: ["paper/**"]
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dante-ev/latex-action@2021-A
+        with:
+          root_file: paper.tex
+          working_directory: paper/
+          compiler: pdflatex
+          args: -interaction=nonstopmode
+      - run: |
+          pdflatex -interaction=nonstopmode paper.tex
+          pdflatex -interaction=nonstopmode paper.tex
+        working-directory: paper/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper
+          path: paper/paper.pdf
