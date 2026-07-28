@@ -1,16 +1,15 @@
-# Pi-Symbolic-RAR — Symbolic Regression of the Radial Acceleration Relation
+# Pi-Symbolic-RAR
 
-Data-driven discovery of the dark matter-baryon scaling relation in SPARC galaxies using dimensional analysis (Buckingham Pi theorem) and symbolic regression (PySR).
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![Paper](https://img.shields.io/badge/paper-PDF-blue)](paper/paper.pdf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Lint](https://github.com/thirathep-ph/pi-symbolic-rar/actions/workflows/lint.yml/badge.svg)](https://github.com/thirathep-ph/pi-symbolic-rar/actions/workflows/lint.yml)
+[![Paper](https://github.com/thirathep-ph/pi-symbolic-rar/actions/workflows/paper.yml/badge.svg)](https://github.com/thirathep-ph/pi-symbolic-rar/actions/workflows/paper.yml)
 
-## Paper
+Symbolic regression of the dark matter-baryon scaling relation in SPARC galaxies using dimensional analysis (Buckingham Pi theorem) and symbolic regression (PySR).
 
-**"A Universal Scaling Relation between Dark Matter and Baryonic Kinematics in SPARC Galaxies from Dimensional Analysis"**
-
-Thirathep N. Phiankham — *SciPost Astronomy Core (Q1), submitted*
-
-- `paper/paper.pdf` — full manuscript (11 pages)
-- `paper/paper.tex`, `paper/references.bib` — LaTeX source
-- `paper/figures/` — 8 publication figures
+**Journal:** *SciPost Astronomy Core* (Q1) — [manuscript](paper/paper.pdf)
 
 ## Key Results
 
@@ -18,9 +17,9 @@ Thirathep N. Phiankham — *SciPost Astronomy Core (Q1), submitted*
 |--------|-------|
 | Universal function | $\Pi_1 = 0.746 \times \Pi_2^{-0.298}$ (binned $R^2 = 0.982$) |
 | DM-baryon coupling | $g_{\rm DM} \propto g_{\rm bar}^{0.405 \pm 0.013}$ (sub-linear) |
+| Unbinned scatter | $\sigma_{\log\Pi_1} = 0.16$ dex |
 | Bootstrap | $\alpha = -0.298 \pm 0.006$, 5000 realizations |
 | Cross-validation | $\alpha = -0.297 \pm 0.007$, test $R^2 = 0.55 \pm 0.06$ |
-| Baryonification | $\Lambda$CDM predicts $\alpha \approx -0.45$ to $-0.53$ |
 | PySR validation | $\Delta R^2 \approx 0$ — Pi theorem complete |
 | DM prediction | Global $R^2 = 0.76$ — DM halo from $V_{\rm bar}$ alone |
 
@@ -32,34 +31,29 @@ pi-symbolic-rar/
 │   ├── analysis/        # 43 analysis scripts
 │   ├── data/            # SPARC/MaNGA data loaders
 │   └── stats/           # Statistical validation
-├── paper/
-│   ├── paper.tex        # LaTeX manuscript
-│   ├── paper.pdf        # Compiled PDF
-│   ├── references.bib   # 24 references
-│   └── figures/         # Publication figures
-├── data/sparc/          # SPARC rotation curve data
-├── reproduce_all.py     # Full pipeline script
+├── paper/               # LaTeX manuscript, compiled PDF, figures
+├── data/sparc/          # SPARC rotation curve data (Lelli+2016)
+├── reproduce_all.py     # Full reproducible pipeline
 ├── requirements.txt     # Python dependencies
-└── README.md
+└── .github/workflows/   # CI: LaTeX compile, lint, reproduce
 ```
-
-## Requirements
-
-- Python 3.10+
-- NumPy, SciPy, Pandas, Matplotlib
-- PySR (optional, for symbolic regression)
 
 ## Reproduce
 
 ```bash
+# 1. Install dependencies
 pip install -r requirements.txt
+
+# 2. Run full pipeline (~2 hours)
 python reproduce_all.py
 ```
+
+Dependencies: Python 3.10+, NumPy, SciPy, Pandas, Matplotlib. PySR optional (requires Julia).
 
 ## Branches
 
 - `main` — Public-facing: source code, paper, data
-- `dev` — Development: includes all outputs, figures, models, and planning
+- `dev` — Development: full outputs, figures, models, planning docs
 
 ## Citation
 
