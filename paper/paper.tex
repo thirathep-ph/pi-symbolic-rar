@@ -27,22 +27,37 @@ Spiral galaxies rotate faster than the gravity of their visible stars and gas al
 \section{Introduction}
 \label{sec:introduction}
 
-\textbf{The problem in one sentence.} A spiral galaxy is a giant, slowly turning pinwheel of stars and gas. By measuring how fast the pinwheel spins at each radius---its \emph{rotation curve}---we can weigh the matter inside it. The surprise is that distant galaxies spin too fast: much faster than the gravity of their visible stars and gas can account for \citep{Rubin1970, Bosma1981}. Either there is more matter than we can see (dark matter, DM), or gravity itself behaves differently at galactic scales \citep{Milgrom1983}. This question is one of the central puzzles of modern astrophysics.
+This paper is about a strange fact: the ordinary matter we can see in galaxies---stars and gas---cannot explain how fast those galaxies spin. This introduction builds the problem up step by step, assuming only high-school physics.
 
-\textbf{The standard decomposition.} In the usual Newtonian picture, the observed rotation velocity $V_{\rm obs}$ at radius $R$ is built from two pieces: the velocity the visible (baryonic) matter would produce on its own, $V_{\rm bar}$, and a dark component, $V_{\rm DM}$:
-\begin{equation}
-V_{\rm obs}^2 = V_{\rm bar}^2 + V_{\rm DM}^2.
-\label{eq:vobs_decomp}
-\end{equation}
-Similarly, acceleration $g = V^2/R$ splits into $g_{\rm obs} = g_{\rm bar} + g_{\rm DM}$.
+\textbf{Step 1: How orbiting works.} Gravity is a pulling force between masses. The more mass, the stronger the pull. Near a massive center, gravity is strong, so orbits are fast; far away, gravity is weak, so orbits are slow. Our own solar system follows this pattern: Mercury, the closest planet, races around the Sun in 88 days, while distant Neptune takes 165 years. The farther out you go, the slower everything moves. This is ordinary, expected behavior.
 
-\textbf{The clue: the Radial Acceleration Relation (RAR).} In 2016, \citet{McGaugh2016RAR} showed that for hundreds of galaxies, the observed acceleration $g_{\rm obs}$ and the baryonic acceleration $g_{\rm bar}$ are correlated so tightly that they almost fall on a single curve---over four decades in acceleration, with very little scatter. A ``decade'' means a factor of ten, so this is a very wide range. Why should the dark and visible components of such different galaxies conspire to follow one relation? This is the RAR puzzle. Within $\Lambda$CDM, the relation is thought to emerge from galaxy formation physics; within modified-gravity frameworks, it is a direct prediction of the theory \citep{Verlinde2016}. So far, neither side has settled the debate.
+\textbf{Step 2: What we see in galaxies.} A spiral galaxy is a giant pinwheel---hundreds of billions of stars orbiting a common center. Using the Doppler effect (the same physics behind the changing pitch of an ambulance siren as it passes), astronomers measure how fast the gas and stars orbit at every distance from the center. The result is a \emph{rotation curve}: a plot of orbital speed versus distance. And here is the surprise: unlike the solar system, the speeds in galaxies do \emph{not} slow down with distance. The outer parts of a galaxy orbit just as fast as the inner parts---sometimes faster \citep{Rubin1970, Bosma1981}.
 
-\textbf{Why this paper is different.} Most previous studies of the RAR pick a functional form in advance (e.g., a power law or a MOND interpolation function) and fit it. But any such choice carries theoretical assumptions. Here we take a step back and ask a more fundamental question: \emph{what forms are even allowed, purely from the mathematics of units?} The Buckingham Pi theorem \citep{Buckingham1914} answers this. Physical laws must not depend on the units we measure in (meters vs.\ feet, hours vs.\ seconds). This simple requirement forces any relation between galactic kinematic variables to be expressible in terms of a small set of dimensionless (unit-free) ratios. Dimensional analysis alone---no physics beyond the choice of variables---then narrows the possible forms of the DM-baryon relation down to a single family. The data then tell us which member of that family nature uses.
+\textbf{Step 3: The contradiction.} Orbital speed is set by how much mass lies inside the orbit. If the visible stars and gas were everything, the outer regions would be orbiting far too fast to be held together by their own gravity---they should fly apart, like a spinning wheel whose hub is too weak. Observations say the wheel does not fly apart. There are exactly two logical ways out:
 
-\textbf{What we find.} The data choose a strikingly simple power law. We then show that this power law is a \emph{phenomenological consequence} of standard $\Lambda$CDM galaxy formation---by building model galaxies from dark halos plus a recipe for baryons (a ``baryonification'' model)---and that the relation has real predictive power: it can reconstruct the DM content of a galaxy from its visible matter alone. Finally, we test the dimensional framework itself by letting a symbolic-regression algorithm (PySR; \citealt{Cranmer2023}) search freely for better formulas; the algorithm rediscovers exactly the form dimensional analysis requires, confirming that no hidden variable is missing.
+\begin{itemize}
+\item \textbf{Dark matter:} there is extra mass we cannot see, spread around the galaxy, whose gravity holds the outer parts in.
+\item \textbf{Modified gravity:} Newton's law of gravity is slightly wrong at the very small accelerations found in galaxies, and the extra pull is simply how gravity behaves there \citep{Milgrom1983}.
+\end{itemize}
 
-The paper is organized as follows. Section~\ref{sec:data} describes the SPARC data. Section~\ref{sec:methods} presents the dimensional analysis and the baryonification model. Section~\ref{sec:results} reports the universal function and its checks. Section~\ref{sec:discussion} discusses implications and limitations. Section~\ref{sec:conclusion} summarizes.
+Either way, something is missing from our picture. Both ideas have been debated for decades, and neither has won \citep{Verlinde2016}.
+
+\textbf{Step 4: What is dark matter?} Dark matter is matter that has mass---and therefore gravity---but does not emit, absorb, or reflect light. It is invisible not because it is small or far away, but because it does not interact with light at all. We know it exists only through its gravity, the same way you would know an invisible person is in a room from the chair they move. By mass, dark matter outweighs all the visible matter in the universe by about five to one. What it is made of is unknown; it is one of the biggest open questions in physics.
+
+\textbf{Step 5: The clue---the Radial Acceleration Relation (RAR).} In 2016, \citet{McGaugh2016RAR} plotted two numbers for every point in hundreds of galaxies: the \emph{observed} acceleration $g_{\rm obs}$ (the total acceleration felt by orbiting matter, from all mass, seen and unseen) and the \emph{baryonic} acceleration $g_{\rm bar}$ (the acceleration that only the visible stars and gas would produce). Acceleration here means $g = V^2/R$: for an object orbiting at speed $V$ a distance $R$ from the center, this is the inward pull needed to keep it in a circle.
+
+The result was striking: galaxies of every shape, size, mass, and formation history fell on essentially \emph{one curve}, across a range of 10{,}000 in acceleration, with very little scatter. If dark matter were an independent component added by chance during formation, why would the visible and invisible parts line up so precisely? In $\Lambda$CDM, the relation must somehow emerge from the messy physics of galaxy formation; in modified gravity, it is the law itself. The debate remains open, and the RAR is one of the most important empirical clues in the field.
+
+\textbf{Step 6: This paper's approach.} Most RAR studies begin by assuming a formula---a power law, or a MOND interpolation---and then fit it to the data. But a formula chosen in advance can hide or force the answer. We do something different, in four steps:
+
+\begin{enumerate}
+\item \textbf{Pure math first:} we ask what forms of the dark-matter--baryon relation are even \emph{allowed}, using only the mathematics of units (the Buckingham Pi theorem, Section~\ref{sec:methods}). No physics is assumed beyond the list of variables.
+\item \textbf{Data second:} we let the SPARC data choose among the allowed forms. It chooses a clean power law.
+\item \textbf{Theory check:} we build model galaxies from standard $\Lambda$CDM ingredients (a ``baryonification'' model) to see whether the relation emerges naturally---it does, approximately.
+\item \textbf{Machine check:} we turn a symbolic-regression algorithm (PySR; \citealt{Cranmer2023}) loose on the data with no instructions about form. It rediscovers exactly what dimensional analysis mandated, confirming the framework is complete.
+\end{enumerate}
+
+The paper is organized as follows. Section~\ref{sec:data} describes the data. Section~\ref{sec:methods} presents the dimensional analysis and the baryonification model. Section~\ref{sec:results} reports the universal function and its checks. Section~\ref{sec:discussion} discusses implications and limitations. Section~\ref{sec:conclusion} summarizes.
 
 \section{Data}
 \label{sec:data}
@@ -65,7 +80,9 @@ From these, the accelerations follow directly: $g_{\rm obs} = V_{\rm obs}^2/R$, 
 
 \subsection{Dimensional Analysis}
 
-\textbf{The idea in words.} A valid physical law cannot depend on the units you happen to use. For example, whether you measure a galaxy's radius in meters or in feet cannot change the physics. The Buckingham Pi theorem \citep{Buckingham1914} turns this innocent observation into a powerful tool: any physical relation among $n$ variables involving $k$ independent dimensions can be rewritten in terms of $n-k$ independent \emph{dimensionless} groups (ratios or products of variables with all units canceling). The relation between the groups must be a genuine function---and, importantly, \emph{no other variable may enter}.
+\textbf{The idea in words.} A valid physical law cannot depend on the units you happen to use. Whether you measure a galaxy's radius in meters or in feet cannot change the physics. The Buckingham Pi theorem \citep{Buckingham1914} turns this innocent observation into a powerful tool.
+
+\textbf{A simple example first: the pendulum.} Before galaxies, consider a child's swing. What sets the time $T$ of one back-and-forth swing? The relevant quantities are the rope's length $L$ and the strength of gravity $g$. Length is measured in meters, and $g$ in meters per second squared, so the combination $L/g$ has units of seconds squared, and its square root is a time. Any formula for the swing period must therefore be $T = C\sqrt{L/g}$, where $C$ is a pure number (in fact $2\pi$). We derived the \emph{structure} of the law---$T \propto \sqrt{L/g}$---using only units, with no physics at all. The theorem generalizes this trick: among $n$ variables involving $k$ fundamental units, exactly $n-k$ independent \emph{dimensionless} groups exist (combinations in which all units cancel), and any physical relation must be a function of those groups alone. No other variable may enter.
 
 \textbf{Applying it to galaxies.} For a test particle orbiting in a disk galaxy, the relevant variables are $V_{\rm obs}$, $V_{\rm bar}$, $V_{\rm DM}$, $R$, $g_{\rm bar}$, and the acceleration scale $a_0 = 1.2\times 10^{-10}~{\rm m~s^{-2}}$ \citep{McGaugh2016RAR}. This last quantity is the only acceleration scale in the problem; it appears in the data as the location where the RAR bends, and it coincides with the MOND acceleration scale. With 6 variables and 2 independent dimensions (length L, time T), the theorem yields 4 dimensionless groups:
 \begin{align}
@@ -76,7 +93,7 @@ From these, the accelerations follow directly: $g_{\rm obs} = V_{\rm obs}^2/R$, 
 \label{eq:pi_groups}
 \end{align}
 
-In words: $\Pi_1$ is the ratio of dark to visible velocity (a number telling you how much dark matter a galaxy has relative to its stars); $\Pi_2$ is the baryonic acceleration measured in units of the fundamental scale $a_0$ (``is this galaxy in the weak-acceleration regime or not?''); $\Pi_3$ is not an independent constraint at all, since it is identically 1 by the definition of centripetal acceleration; and $\Pi_4$ is determined once $\Pi_1$ is known via Equation~(\ref{eq:vobs_decomp}).
+In words: $\Pi_1$ is the ratio of dark to visible velocity (a number telling you how much dark matter a galaxy has relative to its stars); $\Pi_2$ is the baryonic acceleration measured in units of the fundamental scale $a_0$ (``is this galaxy in the weak-acceleration regime or not?''); $\Pi_3$ is not an independent constraint at all, since it is identically 1 by the definition of centripetal acceleration; and $\Pi_4$ is determined once $\Pi_1$ is known via the velocity decomposition $V_{\rm obs}^2 = V_{\rm bar}^2 + V_{\rm DM}^2$.
 
 Dimensional analysis therefore forces:
 \begin{equation}
@@ -93,8 +110,8 @@ where $\phi$ is some function to be determined empirically. Two things are worth
 The recipe, for a grid of 600 model galaxies spanning $M_{200} \in [10^{10}, 10^{13}]\,M_\odot$ (halo mass) and redshift $z \in [0, 1.5]$:
 
 \begin{enumerate}
-\item \textbf{Assign stars to halos via abundance matching} \citep{Moster2013}: 
-$M_*/M_{200} = 2N\,[(M_1/M_{200})^\beta + (M_{200}/M_1)^\gamma]^{-1}$. In words, more massive halos host more massive stellar disks, with the relation calibrated on galaxy abundance data.
+\item \textbf{Assign stars to halos via abundance matching} \citep{Moster2013}. The trick is rank ordering: list every dark halo by mass and every galaxy by stellar mass, then match the lists in order---the biggest halos host the biggest galaxies, the second-biggest the second-biggest, and so on, in proportions calibrated by \citet{Moster2013}. The result is the relation 
+$M_*/M_{200} = 2N\,[(M_1/M_{200})^\beta + (M_{200}/M_1)^\gamma]^{-1}$, which is flat at the low end (small halos are inefficient at making stars), steep in the middle, and flat again at the very top (giant halos stop growing their stars).
 \item \textbf{Place the dark halo}: the standard NFW profile \citep{Navarro1996}, with concentration from \citet{Dutton2014}. NFW halos are ``cuspy''---density rising steeply toward the center.
 \item \textbf{Modify the halo center with feedback}: supernova and stellar winds blow baryons out of small galaxies, and the changing gravitational potential flattens the central DM density. We encode this with the Di Cintio+2014 relation \citep{DiCintio2014}: $\alpha_{\rm DM} = 1 - 0.8\exp[-(M_*/M_{200}/0.002)^{0.3}]$, giving inner slopes $\alpha_{\rm DM} \in [0.47, 0.97]$ (cuspy to mildly cored).
 \item \textbf{Add the stellar disk}: an exponential disk \citep{Freeman1970} whose rotation velocity $V_{\rm disk}(R)$ is computed from its gravity.
@@ -237,7 +254,9 @@ $f_{\rm DM}$ & $+0.70$ & $<10^{-10}$ \\
 \subsection{Symbolic Regression Validation of the Dimensional Analysis}
 \label{sec:pysr_validation}
 
-\textbf{The idea in words.} Dimensional analysis tells us $\Pi_1$ should depend only on $\Pi_2$. But maybe we missed a variable. To check, we give a symbolic-regression algorithm (PySR; \citealt{Cranmer2023}) complete freedom to construct any algebraic formula for $\log\Pi_1$ from \emph{six} candidate features: $\log\Pi_2$, $R/R_{\rm eff}$, Hubble type $T$, gas fraction $f_{\rm gas} = V_{\rm gas}^2/V_{\rm bar}^2$, $V_{\rm flat}$, and quality flag $Q$. If the algorithm can improve on $\Pi_2$ alone using the extra features, dimensional analysis is incomplete; if not, it is confirmed.
+\textbf{What is symbolic regression?} Ordinary regression fits a formula of a chosen shape (for example, a straight line $y = ax+b$) and finds the best numbers $a$ and $b$. Symbolic regression removes the choice of shape entirely: the computer searches over formulas themselves---powers, roots, logarithms, products, ratios, and combinations of them. The search is evolutionary: thousands of candidate formulas are ``born'' randomly, the ones that fit the data well survive, and the survivors are mutated into new candidates, generation after generation---like natural selection acting on equations. The output is a short, human-readable formula rather than a black box. PySR \citep{Cranmer2023} is an open-source implementation of this idea.
+
+\textbf{The idea in words.} Dimensional analysis tells us $\Pi_1$ should depend only on $\Pi_2$. But maybe we missed a variable. To check, we give PySR complete freedom to construct any algebraic formula for $\log\Pi_1$ from \emph{six} candidate features: $\log\Pi_2$, $R/R_{\rm eff}$, Hubble type $T$, gas fraction $f_{\rm gas} = V_{\rm gas}^2/V_{\rm bar}^2$, $V_{\rm flat}$, and quality flag $Q$. If the algorithm can improve on $\Pi_2$ alone using the extra features, dimensional analysis is incomplete; if not, it is confirmed.
 
 We prepare a dataset of 3020 data points from 175 SPARC galaxies, standardise the features, and run PySR (80 iterations, 12 populations, $\ell_2$ loss). Figure~\ref{fig:pysr_challenge} shows the correlation of each feature with $\log\Pi_1$: only $\log\Pi_2$ shows a significant correlation ($r = -0.755$), while $R/R_{\rm eff}$ ($r = 0.023$), $T$ ($r = 0.113$), $f_{\rm gas}$ ($r = 0.064$), $V_{\rm flat}$ ($r = 0.070$), and $Q$ ($r = -0.007$) are essentially uncorrelated.
 
