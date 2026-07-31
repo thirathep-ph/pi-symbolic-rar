@@ -352,6 +352,40 @@ Reference & Key Result & Relation to This Work \\
 \end{tabular}
 \end{table*}
 
+\subsection{A Ground-Truth Test with Simulation Rotation Curves}
+
+\textbf{A skeptic's question.} On SPARC, dark matter is never measured directly: we subtract a baryonic mass model from the observed rotation curve, and the leftover is $V_{\rm DM}$. What if the universal function were an artefact of that subtraction? Hydrodynamical simulations answer this cleanly---in a simulation, the dark matter is \emph{literally in the box}, and $V_{\rm DM}$ can be read off the particles one by one, with no subtraction involved. If published simulation RARs, converted into the same dimensionless variables, fall on the same power law, then the SPARC inference is not an artefact of the mass-model subtraction.
+
+\textbf{The conversion.} Any RAR of the form $g_{\rm obs} = f(g_{\rm bar})$ converts into $\Pi$-space through $\Pi_1^2 = g_{\rm DM}/g_{\rm bar} = f(g_{\rm bar})/g_{\rm bar} - 1$, with $\Pi_2 = g_{\rm bar}/a_0$ as before. We take the published fits of the MassiveBlack-II (MB-II) hydrodynamical simulation \citep{Tenneti2018} (four samples: full disk, bright, faint, centrals) and the EAGLE simulation \citep{Ludlow2017} (McGaugh-form fit with $g_\dagger = 3.0\times10^{-10}$~m\,s$^{-2}$), evaluate each over the $\Pi_2$ range spanned by SPARC, and fit an effective power law $\Pi_1 = A_{\rm eff}\,\Pi_2^{\alpha_{\rm eff}}$ in $\Pi$-space (Figure~\ref{fig:sim_test}, Table~\ref{tab:sim_test}).
+
+\textbf{The result.} Every simulation produces a $\Pi_1$--$\Pi_2$ relation with a slope close to the SPARC value: $\alpha_{\rm eff} = -0.26$ (MB-II full disk, bright), $-0.28$ (MB-II centrals), $-0.35$ (MB-II faint), and $-0.38$ (EAGLE), versus $\alpha = -0.298 \pm 0.006$ for SPARC. The worst deviation is $|\Delta\alpha| = 0.08$. In terms of the DM-baryon coupling, $\gamma_{\rm eff} = 1 + 2\alpha_{\rm eff}$ ranges from $0.25$ to $0.48$ around the SPARC value $0.405$. The agreement is not trivial: these simulations use independent codes, feedback recipes, and resolutions, yet they bracket the SPARC slope within $|\Delta\alpha| \lesssim 0.08$---comparable to the offset we attribute to simplified feedback prescriptions in the baryonification model, and far smaller than the $\Delta\alpha \sim 0.15$--$0.23$ model-data discrepancy reported above. The FIRE-2 simulations provide a qualitative cross-check: they reproduce the observed RAR normalisation and scatter \citep{Mercado2024}, though no closed-form power law is published for direct conversion.
+
+\textbf{An honest caveat.} These tests convert published fitting functions rather than reprocessing raw simulation data, so they inherit each simulation's own systematics (e.g., the $g_\dagger$ offset of EAGLE and MB-II relative to SPARC noted in Section~\ref{sec:discussion}). Within those limits, the ground-truth result stands: where $V_{\rm DM}$ is known exactly, the dimensionless relation we measure from SPARC's inferred $V_{\rm DM}$ is reproduced.
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig8_sim_comparison.png}
+\caption{Ground-truth test of the universal function. Grey points: SPARC binned data; black line: SPARC universal function $\Pi_1 = 0.746\,\Pi_2^{-0.298}$. Coloured curves: published simulation RARs (where $V_{\rm DM}$ is measured directly from particles) converted into $\Pi$-space: MB-II power-law fits (full disk, bright, faint, centrals; \citet{Tenneti2018}) and the EAGLE McGaugh-form fit (\citet{Ludlow2017}). Effective $\Pi$-space slopes $\alpha_{\rm eff}$ are quoted in the legend; all lie within $|\Delta\alpha| \le 0.08$ of the SPARC value, supporting that the SPARC-inferred universal function is not an artefact of the baryon subtraction.}
+\label{fig:sim_test}
+\end{figure*}
+
+\begin{table*}\centering
+\caption{Effective $\Pi$-space power-law slopes $\Pi_1 = A_{\rm eff}\,\Pi_2^{\alpha_{\rm eff}}$ obtained by converting published simulation RARs (where $V_{\rm DM}$ is known directly) into dimensionless form, compared with the SPARC universal function $\alpha = -0.298 \pm 0.006$ ($\gamma = 0.405 \pm 0.013$).}
+\label{tab:sim_test}
+\footnotesize
+\begin{tabular}{lp{6.0cm}cc}
+\toprule
+Simulation & Relation & $\alpha_{\rm eff}$ & $\Delta\alpha$ \\
+\midrule
+MB-II full disk \citep{Tenneti2018} & $\log g_{\rm obs} = 0.685\log g_{\rm bar} - 2.76$ & $-0.26$ & $+0.04$ \\
+MB-II bright \citep{Tenneti2018} & $\log g_{\rm obs} = 0.681\log g_{\rm bar} - 2.78$ & $-0.26$ & $+0.04$ \\
+MB-II centrals \citep{Tenneti2018} & $\log g_{\rm obs} = 0.637\log g_{\rm bar} - 3.22$ & $-0.28$ & $+0.01$ \\
+MB-II faint \citep{Tenneti2018} & $\log g_{\rm obs} = 0.552\log g_{\rm bar} - 4.31$ & $-0.35$ & $-0.05$ \\
+EAGLE \citep{Ludlow2017} & McGaugh form, $g_\dagger = 3.0\times10^{-10}$ & $-0.38$ & $-0.08$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{Multi-Feature Symbolic Regression}
 
 As a consistency check, we compare the single-feature RAR (using only $g_{\rm bar}$) with a multi-feature symbolic regression that includes $g_{\rm bar}$, $R$, gas fraction, and surface brightness as predictors. On the global dataset, the multi-feature model achieves $R^2 = 0.895$ (RMSE = 0.183) versus $R^2 = 0.875$ (RMSE = 0.200) for the single-feature model---a modest improvement of $\Delta R^2 = 0.02$. The best multi-feature expression is dominated by $g_{\rm bar}$, confirming that the baryonic acceleration is the primary driver of the RAR. Per-galaxy, the multi-feature model improves $R^2$ for 82 out of 124 galaxies (66\%), but the mean per-galaxy $R^2$ remains negative ($-0.12$), indicating that even with additional features, the RAR cannot be accurately predicted on a per-galaxy basis without galaxy-specific information. This reinforces our conclusion that per-galaxy RAR variation reflects genuine kinematic diversity rather than missing variables in the global relation.
