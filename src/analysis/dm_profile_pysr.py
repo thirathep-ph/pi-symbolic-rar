@@ -490,8 +490,8 @@ def print_best_equations(model, top_n=10):
 
 def main():
     """Main function."""
-    base_dir = Path(__file__).parent.parent
-    data_path = base_dir / 'sparc' / 'MassModels_Lelli2016c.mrt'
+    base_dir = Path(__file__).parent.parent.parent
+    data_path = base_dir / 'data' / 'sparc' / 'MassModels_Lelli2016c.mrt'
     output_dir = base_dir / 'output'
     output_dir.mkdir(parents=True, exist_ok=True)
     

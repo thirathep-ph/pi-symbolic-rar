@@ -1,21 +1,37 @@
 """Hierarchical Bayesian model for cross-survey Pi1-Pi2 scaling."""
 
+import json
+import os
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-import json
-import jax
-import jax.numpy as jnp
-import numpyro
-import numpyro.distributions as dist
-from numpyro.infer import MCMC, NUTS
-from pathlib import Path
+
+try:
+    import jax
+    import jax.numpy as jnp
+    import numpyro
+    import numpyro.distributions as dist
+    from numpyro.infer import MCMC, NUTS
+
+    HAS_JAX = True
+except ImportError:
+    HAS_JAX = False
+    jax = None
+    jnp = None
 
 OUTPUT_DIR = Path("output")
 A0 = 1.2e-10
-N_WARMUP = 1000
-N_SAMPLES = 2000
-N_CHAINS = 4
-numpyro.set_host_device_count(N_CHAINS)
+_QUICK = "--quick" in sys.argv or os.environ.get("REPRO_QUICK") == "1"
+N_WARMUP = 200 if _QUICK else 1000
+N_SAMPLES = 300 if _QUICK else 2000
+N_CHAINS = 1 if _QUICK else 4
+if HAS_JAX:
+    try:
+        numpyro.set_host_device_count(N_CHAINS)
+    except Exception:
+        pass
 
 def load_data():
     df = pd.read_csv(OUTPUT_DIR / "cross_survey_pi.csv")
@@ -48,16 +64,28 @@ def model(Pi1, Pi2, survey_idx, N, S):
         numpyro.sample("obs", dist.LogNormal(mu, sigma), obs=Pi1)
 
 def run_mcmc():
+    if not HAS_JAX:
+        raise RuntimeError("jax/numpyro not installed; pip install jax[cpu] numpyro")
     Pi1, Pi2, survey_idx, N, S, surveys = load_data()
+    if N == 0:
+        raise RuntimeError("No data in cross_survey_pi.csv - run precompute_pi.py first")
     kernel = NUTS(model, target_accept_prob=0.9)
     mcmc = MCMC(kernel, num_warmup=N_WARMUP, num_samples=N_SAMPLES, num_chains=N_CHAINS)
     mcmc.run(jax.random.PRNGKey(42), Pi1=Pi1, Pi2=Pi2, survey_idx=survey_idx, N=N, S=S)
+    # stash N for summarize fallback
+    mcmc._n_data = N  # type: ignore
     return mcmc, surveys, survey_idx
 
 def summarize(mcmc, surveys):
     samples = mcmc.get_samples()
+    n_data = getattr(mcmc, "_n_data", 0)
+    if n_data == 0 and hasattr(mcmc, "_args") and mcmc._args:
+        try:
+            n_data = len(mcmc._args[0])
+        except Exception:
+            pass
     results = {
-        "n_data_points": len(mcmc._args[0]) if mcmc._args else 0,
+        "n_data_points": int(n_data),
         "surveys": list(surveys),
         "alpha": {
             "mean": float(jnp.mean(samples["alpha"])),

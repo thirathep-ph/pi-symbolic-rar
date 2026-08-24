@@ -1,0 +1,263 @@
+\documentclass[11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{\begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.5ex,dp=1ex,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor\end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle\end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.5ex,dp=1ex,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}\end{beamercolorbox}}%
+}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\title[Universal DM-Baryon Scaling from Dimensional Analysis]
+{A Universal Scaling Relation between Dark Matter and Baryonic Kinematics\\
+from Dimensional Analysis of SPARC Galaxies}
+\author[Thirathep N. Phiankham]{Thirathep N. Phiankham}
+\institute[Independent]{Independent}
+\date{August 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{The puzzle: galaxies spin too fast}
+  \begin{itemize}
+    \item Spiral galaxies rotate faster than the gravity of their visible stars and gas alone can explain.
+    \item An invisible ``dark matter'' component is inferred---but it is never measured directly.
+    \item The relation between observed rotation and visible matter alone is \emph{remarkably tight}: the Radial Acceleration Relation (RAR).
+    \item \textbf{Why does such a relation exist?} Still debated.
+  \end{itemize}
+  \vfill
+  \begin{center}
+  \begin{tikzpicture}[scale=0.8, every node/.style={font=\small}]
+    \draw[-{Stealth}] (0,0) -- (4.6,0) node[below] {$\log g_{\rm bar}$};
+    \draw[-{Stealth}] (0,0) -- (0,3.6) node[left] {$\log g_{\rm obs}$};
+    \draw[thick, domain=-0.2:4.2] plot (\x,{0.485*\x+1.05});
+    \draw[dashed, thick, domain=-0.2:4.2] plot (\x,{0.67*\x+0.55});
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{A purely mathematical starting point}
+  \begin{block}{Question}
+    Before assuming any theory of dark matter, what form is the DM--baryon relation \emph{constrained} to take, given only the \emph{dimensions} of the quantities involved?
+  \end{block}
+  \textbf{Buckingham $\Pi$ theorem.} Our quantities:
+  \begin{center}
+    $V_{\rm DM}$ (velocity of dark matter),\; $V_{\rm bar}$, \; $g_{\rm bar}$ (baryonic accel.), \; $a_0$ (fundamental acceleration scale)
+  \end{center}
+  base dimensions $L,\;T$; dimension matrix rank $2$ $\Rightarrow$ nullity $= 4-2 = 2$:
+  \begin{block}{Only two independent dimensionless variables}
+    \[
+      \Pi_1 = \frac{V_{\rm DM}}{V_{\rm bar}}, \qquad \Pi_2 = \frac{g_{\rm bar}}{a_0}, \qquad a_0 = 1.2\times10^{-10}~\mathrm{m\,s^{-2}}
+    \]
+    \[
+      \boxed{\;\Pi_1 \;=\; \phi\!\left(\Pi_2\right)\;}
+    \]
+  \end{block}
+\end{frame}
+
+\begin{frame}{Data: SPARC}
+  \begin{itemize}
+    \item SPARC: 3391 rotation-curve data points from 175 galaxies.
+    \item Disk + bulge + gas masses from near-IR photometry; baryonic accelerations from $V_{\rm bar}$.
+    \item DM velocities via $V_{\rm DM}^2 = V_{\rm obs}^2 - V_{\rm bar}^2$ (normalized, inclination-corrected).
+  \end{itemize}
+  \vfill
+  \begin{columns}
+    \column{0.5\textwidth}
+      \begin{block}{Dynamic range}
+        $\Pi_1$: 0.030--5.9\\
+        $\Pi_2$: $0.0037$--$54.9$
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Binning}
+        34 occupied bins\\
+        (5--250 points each)
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Main result: a simple power law}
+  \begin{center}
+  \includegraphics[width=0.78\textwidth]{../paper/figures/fig1_universal.png}
+  \end{center}
+  \begin{block}{Fit (binned)}
+    \[
+      \Pi_1 = 0.746\,\Pi_2^{-0.298}, \qquad \text{binned }R^2 = 0.982
+    \]
+  \end{block}
+\end{frame}
+
+\begin{frame}{Same acceleration relation, in velocity language}
+  \begin{itemize}
+    \item Since $\Pi_1 = \phi(\Pi_2)$, and $g \sim V^2/R$, the fit is equivalent to
+      \[
+        g_{\rm DM} \;\propto\; g_{\rm bar}^{\gamma}, \qquad \gamma = 1+2\alpha \;\Rightarrow\; \gamma = 0.405 \pm 0.013
+      \]
+    \item \textbf{Doubling the visible matter increases the DM acceleration by only $\sim32\%$.}
+  \end{itemize}
+  \vfill
+  \begin{block}{Model comparison (BIC)}
+    \begin{center}
+    \begin{tabular}{lc}
+      \toprule
+      form & BIC \\
+      \midrule
+      power law $\Pi_1=A\,\Pi_2^{\alpha}$ & $-148.5$\\
+      MOND interpolation & $-146.0$\\
+      generalized & $-145.5$\\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Scatter: comparable to the canonical RAR, not smaller}
+  \begin{columns}
+    \column{0.52\textwidth}
+      Unbinned scatter:
+      \[
+        \sigma_{\log\Pi_1} = 0.17~\mathrm{dex} \qquad (R^2=0.57)
+      \]
+      Bootstrap 95\% CI: $\alpha = -0.298\pm0.006$
+      \vspace{2ex}
+      \begin{alertblock}{Honest framing}
+        This is \emph{not} tighter than the canonical RAR ($\sim0.13$~dex, McGaugh+2016). The contribution is a change of \emph{vocabulary}, not a better fit.
+      \end{alertblock}
+    \column{0.48\textwidth}
+      \includegraphics[width=\textwidth]{../paper/figures/fig3_residuals.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Per-galaxy diversity: universality is approximate}
+  \begin{block}{Individual fits (103 galaxies, $\geq 10$ points, $R^2>0.3$)}
+    mean exponent $0.74$, \quad $\sigma = 0.34$ \quad ($95\%$ CI $0.30$--$0.39$)
+  \end{block}
+  \begin{itemize}
+    \item Mean exponent separates from MOND ($0.5$: \,$t=7.2$) and Newton ($1.0$: $t=7.8$).
+    \item Exponents uncorrelated with acceleration scale: $r=-0.08$, $p=0.41$.
+    \item Sample-limited caution: 80\% power only \emph{excludes} $|r|>0.27$; a weak intrinsic correlation $\lesssim0.2$ (needing several hundred galaxies) would go unnoticed.
+  \end{itemize}
+  \begin{block}{Universality test (98 galaxies, $\geq$10 pts)}
+    $64\%$ have $R^2>0.5$; mean $R^2=0.45$. MOND-like: $0.586$ (42); Transition: $0.540$ (46); Newton-like: $-0.536$ (10).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Can $\Lambda$CDM make this? Yes---a baryonification model}
+  \begin{columns}
+    \column{0.55\textwidth}
+      Model: dark halos (Moster+2013 abundance matching) + baryonic feedback that flattens halo centers (Di Cintio+2014), calibrated on hydrodynamical simulations.
+      \vspace{2ex}
+      \begin{block}{Result}
+        Reproduces the power-law form, $\alpha \approx -0.45$ to $-0.53$ ($\Delta\alpha \sim 0.15$--$0.23$ due to feedback).
+      \end{block}
+      \begin{alertblock}{Tension}
+        Model predicts the \emph{opposite} mass-dependence trend $\Rightarrow$ feedback prescriptions need refinement to match the observed $\alpha\approx-0.30$.
+      \end{alertblock}
+    \column{0.45\textwidth}
+      \includegraphics[width=\textwidth]{../paper/figures/fig2_baryonification.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{DM halo shapes: what the data prefer}
+  \fbox{per-galaxy halo decomposition of the $\Pi$ relation}
+  \vspace{1ex}
+  \begin{center}
+  \begin{tabular}{lc}
+    \toprule
+    halo profile & best-fit fraction \\
+    \midrule
+    Burkert (cored)  & $\sim59\%$\\
+    SIDM            & $\sim16\%$\\
+    Einasto         & $\sim13\%$\\
+    NFW (cuspy)     & $\sim13\%$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vfill
+  \begin{itemize}
+    \item A sizable population consistent with cuspy NFW---consistent with $\Lambda$CDM---but cored profiles dominate.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Systematics do not change the conclusion}
+  \begin{center}
+  \begin{tabular}{lc}
+    \toprule
+    system & $\Delta\alpha$ \\
+    \midrule
+    inclination $\sin i$ & $-0.332$\\
+    morphology cut & $-0.335$\\
+    mass-to-light $\Upsilon$ (two-stage) & $-0.30 \to -0.25$\\
+    bootstrap (per-point / block) & $-0.298\pm0.006$ / $-0.295\pm0.016$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vfill
+  All leaves $\alpha$ firmly in the range $-0.3\pm0.1$, far from Newtonian expectation ($\alpha=0$, i.e.\ constant $\Pi_1$) and from MOND's implied curvature at low $\Pi_2$.
+\end{frame}
+
+\begin{frame}{Simulations of galaxy formation}
+  \begin{center}
+  \includegraphics[width=0.55\textwidth]{../paper/figures/fig8_sim_comparison.png}
+  \end{center}
+  \begin{center}
+  \begin{tabular}{lcc}
+    \toprule
+    sample & $\alpha_{\rm eff}$ \\
+    \midrule
+    MB-II (full disk) & $-0.261$\\
+    MB-II (centrals) & $-0.284$\\
+    MB-II (faint) & $-0.350$\\
+    EAGLE & $-0.375$\\
+    SPARC (this work) & $-0.298$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Realistic hydro-simulations lie close to (though slightly steeper than) the observed relation.
+\end{frame}
+
+\begin{frame}{Key figure: from $\Pi$ to DM velocities}
+  \begin{center}
+  \includegraphics[width=0.7\textwidth]{../paper/figures/fig4_dm_from_pi.png}
+  \end{center}
+  Predict $V_{\rm DM}$ from the fitted $\Pi_1$ relation: global $R^2 = 0.76$; median per-galaxy $R^2 \approx 0.30$ (per-galaxy prediction is harder).
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{enumerate}
+    \item \textbf{Buckingham $\Pi$ theorem}: given $V_{\rm DM},V_{\rm bar},g_{\rm bar},a_0$, the DM--baryon relation \emph{must} be $\Pi_1 = \phi(\Pi_2)$.
+    \item \textbf{Data reveal} $\Pi_1 = 0.746\,\Pi_2^{-0.298}$, i.e.\ $g_{\rm DM}\propto g_{\rm bar}^{0.405}$ ($R^2=0.982$ binned).
+    \item Scatter $0.17$~dex = comparable to canonical RAR; scatter budget isolates \emph{where} the residual diversity lives.
+    \item Per-galaxy exponents: $\sigma=0.34$, uncorrelated with acceleration scale ($r=-0.08$); universality is real but approximate.
+    \item $\Lambda$CDM baryonification reproduces the form but mispredicts the mass trend; halo fits favor cored (Burkert) profiles.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Testable prediction}
+    Fit a galaxy's $\Pi_1$--$\Pi_2$ pairing, predict $V_{\rm DM}$: global $R^2=0.76$---checkable with independent rotation-curve surveys.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Thank you}
+  \centering\Large
+  \vfill
+  Dimensional analysis: a language in which either $\Lambda$CDM or modified gravity must speak.
+  \vfill
+  \small
+  Data: SPARC (Lelli+2016)\hfill\; Paper: available on request\\
+  Slides and code: fully reproducible pipeline
+\end{frame}
+
+\end{document}

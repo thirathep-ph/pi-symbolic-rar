@@ -17,7 +17,7 @@ Symbolic regression of the dark matter-baryon scaling relation in SPARC galaxies
 |--------|-------|
 | Universal function | $\Pi_1 = 0.746 \times \Pi_2^{-0.298}$ (binned $R^2 = 0.982$) |
 | DM-baryon coupling | $g_{\rm DM} \propto g_{\rm bar}^{0.405 \pm 0.013}$ (sub-linear) |
-| Unbinned scatter | $\sigma_{\log\Pi_1} = 0.16$ dex |
+| Unbinned scatter | $\sigma_{\log\Pi_1} = 0.17$ dex |
 | Bootstrap | $\alpha = -0.298 \pm 0.006$, 5000 realizations |
 | Cross-validation | $\alpha = -0.297 \pm 0.007$, test $R^2 = 0.55 \pm 0.06$ |
 | PySR validation | $\Delta R^2 \approx 0$ — Pi theorem complete |
@@ -28,10 +28,13 @@ Symbolic regression of the dark matter-baryon scaling relation in SPARC galaxies
 ```
 pi-symbolic-rar/
 ├── src/
-│   ├── analysis/        # 43 analysis scripts
+│   ├── analysis/        # 47 analysis scripts
 │   ├── data/            # SPARC/MaNGA data loaders
 │   └── stats/           # Statistical validation
-├── paper/               # LaTeX manuscript, compiled PDF, figures
+├── notebooks/           # Step-by-step reproduction notebook
+├── paper/               # Manuscript: paper.tex + references.bib, figures/, compiles to paper.pdf
+├── paper/supp/          # Supplementary material (supplementary.tex → supplementary.pdf)
+├── slides/              # Conference slides (Beamer, presentation.tex → presentation.pdf)
 ├── data/sparc/          # SPARC rotation curve data (Lelli+2016)
 ├── reproduce_all.py     # Full reproducible pipeline
 ├── requirements.txt     # Python dependencies
@@ -39,6 +42,10 @@ pi-symbolic-rar/
 ```
 
 ## Reproduce
+
+Quick start: open [`notebooks/01_paper_reproduction.ipynb`](notebooks/01_paper_reproduction.ipynb)
+for a step-by-step reproduction of every number in the paper (SPARC load,
+Pi groups, power-law fit, bootstraps, systematics, simulations).
 
 ```bash
 # 1. Install dependencies

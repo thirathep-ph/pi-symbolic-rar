@@ -387,8 +387,8 @@ def compute_ml_impact(df: pd.DataFrame, ml_disk: float, ml_bul: float) -> pd.Dat
 
 def main():
     """Main function for M/L optimization."""
-    base_dir = Path(__file__).parent.parent
-    data_path = base_dir / 'sparc' / 'MassModels_Lelli2016c.mrt'
+    base_dir = Path(__file__).parent.parent.parent
+    data_path = base_dir / 'data' / 'sparc' / 'MassModels_Lelli2016c.mrt'
     output_dir = base_dir / 'output'
     output_dir.mkdir(parents=True, exist_ok=True)
     

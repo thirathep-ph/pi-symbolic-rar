@@ -19,12 +19,18 @@ def compute_pi_sparc():
     df = compute_derived_quantities(df, ml_disk=1.0, ml_bul=1.0)
     print(f"  SPARC raw: {len(df)} rows, {df.ID.nunique()} galaxies")
 
-    with open("output/bayesian_ml_results.json") as f:
-        ml_results = json.load(f)
-    galaxies = ml_results.get("galaxies", {})
-    summary = ml_results.get("summary", {})
-    default_ml_disk = summary.get("ml_disk_global", {}).get("mean", 0.47)
-    default_ml_bul = summary.get("ml_bul_global", {}).get("mean", 1.04)
+    bayes_path = Path("output/bayesian_ml_results.json")
+    if bayes_path.exists():
+        with open(bayes_path) as f:
+            ml_results = json.load(f)
+        galaxies = ml_results.get("galaxies", {})
+        summary = ml_results.get("summary", {})
+        default_ml_disk = summary.get("ml_disk_global", {}).get("mean", 0.47)
+        default_ml_bul = summary.get("ml_bul_global", {}).get("mean", 1.04)
+    else:
+        print("  Note: output/bayesian_ml_results.json not found, using defaults 0.47/1.04")
+        galaxies = {}
+        default_ml_disk, default_ml_bul = 0.47, 1.04
 
     rows = []
     for gname, gdf in df.groupby("ID"):

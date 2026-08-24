@@ -168,11 +168,20 @@ def main():
     ax.grid(True, which="both", alpha=0.25)
     fig.tight_layout()
 
-    fig_dir = PROJECT_ROOT / "paper" / "figures"
-    fig_dir.mkdir(parents=True, exist_ok=True)
-    fig_path = fig_dir / "fig8_sim_comparison.png"
-    fig.savefig(fig_path, dpi=200)
-    print(f"\n  Figure saved: {fig_path}")
+    # Save to canonical locations: output/figures (pipeline) + paper/figures (manuscript)
+    for fig_dir in [PROJECT_ROOT / "output" / "figures", PROJECT_ROOT / "paper" / "figures"]:
+        fig_dir.mkdir(parents=True, exist_ok=True)
+        fig_path = fig_dir / "fig8_sim_comparison.png"
+        fig.savefig(fig_path, dpi=200, bbox_inches="tight")
+        fig.savefig(fig_path.with_suffix(".pdf"), bbox_inches="tight")
+        print(f"  Figure saved: {fig_path}")
+    # Legacy alias for backward compat (old manuscripts referenced fig6 name)
+    legacy = PROJECT_ROOT / "output" / "figures" / "fig6_simulation_comparison.png"
+    try:
+        import shutil
+        shutil.copy2(PROJECT_ROOT / "output" / "figures" / "fig8_sim_comparison.png", legacy)
+    except Exception:
+        pass
     plt.close(fig)
 
     # 5. Save JSON

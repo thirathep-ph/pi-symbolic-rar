@@ -1,6 +1,9 @@
 """
-Paper Figures Generator
-=======================
+[LEGACY - superseded by generate_paper_figures.py + supplementary_figures.py]
+Paper Figures Generator - exploratory 6-figure set, kept for history.
+Canonical paper figures are now generate_paper_figures.py (Figs 1-2) &
+supplementary_figures.py (S1-S3) + sim_rar_comparison.py (Fig 8).
+
 Generates publication-quality figures for the SPARC RAR paper.
 
 Figures:

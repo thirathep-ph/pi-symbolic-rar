@@ -1,4 +1,6 @@
-# Paper Outline: Symbolic Regression of SPARC Rotation Curves
+# [SUPERSEDED 2026-08-24] Paper Outline: Symbolic Regression of SPARC Rotation Curves
+
+> **STALE** -- fossil outline from early PySR-discovery draft; current paper is Pi-theorem version (paper.tex). Kept for history only.
 
 ## Target: SciPost Core (Astrophysics)
 

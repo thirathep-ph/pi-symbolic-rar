@@ -371,9 +371,9 @@ def constrain_dm_baryon_coupling(output_dir):
 # ============================================================
 
 def main():
-    base_dir = Path(__file__).parent.parent
-    data_path = base_dir / 'sparc' / 'MassModels_Lelli2016c.mrt'
-    output_dir = base_dir / 'output'
+    project_root = Path(__file__).parent.parent.parent
+    data_path = project_root / 'data' / 'sparc' / 'MassModels_Lelli2016c.mrt'
+    output_dir = project_root / 'output'
     output_dir.mkdir(parents=True, exist_ok=True)
     
     print("Loading SPARC data...")

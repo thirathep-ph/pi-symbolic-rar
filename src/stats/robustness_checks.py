@@ -216,8 +216,10 @@ def check_dm_baryon_robustness(df, output_dir):
 # 3. PER-GALAXY QUALITY FILTERING
 # ============================================================
 
-def per_galaxy_quality_filter(df, min_points=10, min_r2=0.3):
+def per_galaxy_quality_filter(df, min_points=10, min_r2=0.3, output_dir=None):
     """Per-galaxy RAR analysis with quality filtering."""
+    if output_dir is None:
+        output_dir = Path(__file__).parent.parent.parent / 'output'
     print("\n" + "=" * 70)
     print("3. Per-Galaxy RAR with Quality Filtering")
     print("=" * 70)
@@ -313,8 +315,8 @@ def per_galaxy_quality_filter(df, min_points=10, min_r2=0.3):
 # ============================================================
 
 def main():
-    base_dir = Path(__file__).parent.parent
-    data_path = base_dir / 'sparc' / 'MassModels_Lelli2016c.mrt'
+    base_dir = Path(__file__).parent.parent.parent
+    data_path = base_dir / 'data' / 'sparc' / 'MassModels_Lelli2016c.mrt'
     output_dir = base_dir / 'output'
     output_dir.mkdir(parents=True, exist_ok=True)
     
@@ -328,7 +330,7 @@ def main():
     dm_results = check_dm_baryon_robustness(df, output_dir)
     
     # 3. Per-galaxy quality filtering
-    all_gal, good_gal, very_good_gal = per_galaxy_quality_filter(df)
+    all_gal, good_gal, very_good_gal = per_galaxy_quality_filter(df, output_dir=output_dir)
     
     # Save results
     import json
@@ -340,6 +342,8 @@ def main():
             return float(obj)
         if isinstance(obj, (np.integer,)):
             return int(obj)
+        if isinstance(obj, (bool, np.bool_)):
+            return bool(obj)
         return obj
     
     summary = {
@@ -355,7 +359,7 @@ def main():
             'partial_r': convert(dm_results['partial_r']),
             'actual_slope': convert(dm_results['actual_slope']),
             'shuffled_percentile': convert(dm_results['percentile']),
-            'significant': dm_results['percentile'] > 95 or dm_results['percentile'] < 5,
+            'significant': convert(dm_results['percentile'] > 95 or dm_results['percentile'] < 5),
         },
         'per_galaxy': {
             'all_n': len(all_gal),

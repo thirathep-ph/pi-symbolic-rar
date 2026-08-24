@@ -463,7 +463,7 @@ def load_sparc_with_metadata(mass_models_path: str,
 
 if __name__ == '__main__':
     # Test the loader
-    data_path = Path(__file__).parent.parent / 'sparc' / 'MassModels_Lelli2016c.mrt'
+    data_path = Path(__file__).parent.parent.parent / 'data' / 'sparc' / 'MassModels_Lelli2016c.mrt'
     df, summary = load_sparc_data(str(data_path))
     print("\nFirst 5 rows:")
     print(df[['ID', 'R', 'Vobs', 'Vbar', 'g_obs', 'g_bar']].head())

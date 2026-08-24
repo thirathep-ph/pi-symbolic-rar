@@ -282,8 +282,8 @@ def bootstrap_cluster_robustness(good, n_bootstrap=1000):
 
 
 def main():
-    base_dir = Path(__file__).parent.parent
-    data_path = base_dir / 'sparc' / 'MassModels_Lelli2016c.mrt'
+    base_dir = Path(__file__).parent.parent.parent
+    data_path = base_dir / 'data' / 'sparc' / 'MassModels_Lelli2016c.mrt'
     output_dir = base_dir / 'output'
     output_dir.mkdir(parents=True, exist_ok=True)
     

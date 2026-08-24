@@ -8,6 +8,7 @@ Output: posterior distributions per galaxy, combined results JSON.
 """
 
 import json
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -18,6 +19,9 @@ import pandas as pd
 warnings.filterwarnings("ignore")
 
 warnings.filterwarnings("ignore")
+
+# --quick: reduced MCMC for sanity runs
+_QUICK = "--quick" in sys.argv or os.environ.get("REPRO_QUICK") == "1"
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -130,8 +134,8 @@ def run_bayesian_ml():
         kernel = NUTS(model_ml)
         mcmc = MCMC(
             kernel,
-            num_warmup=500,
-            num_samples=1000,
+            num_warmup=100 if _QUICK else 500,
+            num_samples=200 if _QUICK else 1000,
             num_chains=1,
             progress_bar=False,
         )

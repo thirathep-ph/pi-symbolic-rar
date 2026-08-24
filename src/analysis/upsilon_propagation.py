@@ -22,6 +22,7 @@ to the slope.  Baselines for comparison:
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -38,6 +39,8 @@ ML_DISK = 0.47
 ML_BUL = 1.04
 KPC_M = 3.08567758128e19
 N_DRAWS = 500
+if "--quick" in sys.argv or os.environ.get("REPRO_QUICK") == "1":
+    N_DRAWS = 50
 SEED = 42
 
 

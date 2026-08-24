@@ -83,7 +83,8 @@ def fig_pergalaxy_r2():
 
     plt.tight_layout()
     path = FIGURES / 'fig_s1_pergalaxy_r2.png'
-    plt.savefig(path)
+    plt.savefig(path, dpi=200, bbox_inches="tight")
+    plt.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
     print(f"Saved: {path}")
     plt.close()
 
@@ -149,7 +150,8 @@ def fig_mass_stratified():
 
     plt.tight_layout()
     path = FIGURES / 'fig_s2_mass_stratified.png'
-    plt.savefig(path)
+    plt.savefig(path, dpi=200, bbox_inches="tight")
+    plt.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
     print(f"Saved: {path}")
     plt.close()
 
@@ -203,7 +205,8 @@ def fig_bayesian_ml():
 
     plt.tight_layout()
     path = FIGURES / 'fig_s3_bayesian_ml.png'
-    plt.savefig(path)
+    plt.savefig(path, dpi=200, bbox_inches="tight")
+    plt.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
     print(f"Saved: {path}")
     plt.close()
 
