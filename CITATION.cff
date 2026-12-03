@@ -19,5 +19,71 @@ keywords:
   - radial acceleration relation
   - SPARC
   - dark matter
-  - symbolic regression
   - reproducibility
+  - error budget
+references:
+  - type: article
+    title: "SPARC: Mass Models for 175 Disk Galaxies with Spitzer Photometry and Accurate Rotation Curves"
+    authors:
+      - family-names: "Lelli"
+        given-names: "Federico"
+      - family-names: "McGaugh"
+        given-names: "Stacy S."
+      - family-names: "Schombert"
+        given-names: "James M."
+    journal: "The Astronomical Journal"
+    volume: 152
+    start: 157
+    year: 2016
+    doi: "10.3847/0004-6256/152/6/157"
+  - type: article
+    title: "Radial Acceleration Relation in Rotationally Supported Galaxies"
+    authors:
+      - family-names: "McGaugh"
+        given-names: "Stacy S."
+      - family-names: "Lelli"
+        given-names: "Federico"
+      - family-names: "Schombert"
+        given-names: "James M."
+    journal: "Physical Review Letters"
+    volume: 117
+    start: 201101
+    year: 2016
+    doi: "10.1103/PhysRevLett.117.201101"
+  - type: article
+    title: "On the functional form of the radial acceleration relation"
+    authors:
+      - family-names: "Desmond"
+        given-names: "Harry"
+      - family-names: "Bartlett"
+        given-names: "Deaglan J."
+      - family-names: "Ferreira"
+        given-names: "Pedro G."
+    journal: "Monthly Notices of the Royal Astronomical Society"
+    volume: 521
+    start: 1817
+    end: 1831
+    year: 2023
+    doi: "10.1093/mnras/stad597"
+  - type: article
+    title: "A modification of the Newtonian dynamics as a possible alternative to the hidden mass hypothesis"
+    authors:
+      - family-names: "Milgrom"
+        given-names: "M."
+    journal: "The Astrophysical Journal"
+    volume: 270
+    start: 365
+    year: 1983
+    doi: "10.1086/161130"
+  - type: article
+    title: "The Pulsar Radial Acceleration Relation"
+    authors:
+      - family-names: "Yasin"
+        given-names: "Tariq"
+      - family-names: "Desmond"
+        given-names: "Harry"
+    journal: "Research Notes of the AAS"
+    volume: 10
+    start: 296
+    year: 2026
+    doi: "10.3847/2515-5172/aeb601"

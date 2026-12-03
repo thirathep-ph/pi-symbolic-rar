@@ -1,7 +1,8 @@
-"""Two figures, both drawn from results/*.json only.
+"""Three figures, all drawn from results/*.json only.
 
-fig1_pi_space.png   : Pi1 vs Pi2 with the global fit and the three tertile fits
+fig1_pi_space.png    : Pi1 vs Pi2 with the global fit and the three tertile fits
 fig2_error_budget.png: each systematic's Delta alpha next to the statistical sigma
+fig3_cut_sweep.png   : alpha as a function of the V_obs > k V_bar threshold
 """
 
 from __future__ import annotations
@@ -88,12 +89,44 @@ def fig_error_budget() -> None:
     plt.close(fig)
 
 
+def fig_cut_sweep() -> None:
+    """alpha as a function of the V_obs > k V_bar threshold: the largest systematic."""
+    sysd = json.loads((RESULTS / "systematics.json").read_text(encoding="utf-8"))
+    cut = sysd["selection_cut"]
+    sigma = sysd["error_budget"]["alpha_statistical_sigma"]
+
+    k = [r["cut"] for r in cut["rows"]]
+    a = [r["alpha"] for r in cut["rows"]]
+    n = [r["n_points"] for r in cut["rows"]]
+    base = a[0]
+
+    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    ax.axhspan(base - sigma, base + sigma, color="#2b6cb0", alpha=0.18,
+               label=rf"$\pm1\sigma$ statistical ($\pm{sigma:.3f}$)")
+    ax.plot(k, a, "o-", color="#c05621", lw=1.8, ms=5, label=r"$\alpha$ vs threshold")
+    for x, y, m in zip(k, a, n):
+        ax.annotate(f"{y:.3f}\nn={m}", (x, y), textcoords="offset points",
+                    xytext=(0, 9), ha="center", fontsize=7)
+    ax.axhline(base, color="0.3", ls=":", lw=1.0)
+    ax.set_xlabel(r"selection threshold $k$ in $V_{\rm obs} > k\,V_{\rm bar}$")
+    ax.set_ylabel(r"$\alpha$")
+    ax.set_title(r"Selection cut moves $\alpha$ by "
+                 rf"${cut['alpha_range']:.3f}$ ({cut['alpha_range'] / sigma:.1f}$\times$ stat)",
+                 fontsize=10)
+    ax.legend(fontsize=7, loc="upper right", frameon=False)
+    ax.tick_params(labelsize=8)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "fig3_cut_sweep.png", dpi=200)
+    plt.close(fig)
+
+
 def main() -> None:
     FIGURES.mkdir(exist_ok=True)
     fig_pi_space()
     fig_error_budget()
-    print(f"wrote {FIGURES / 'fig1_pi_space.png'}")
-    print(f"wrote {FIGURES / 'fig2_error_budget.png'}")
+    fig_cut_sweep()
+    for name in ("fig1_pi_space.png", "fig2_error_budget.png", "fig3_cut_sweep.png"):
+        print(f"wrote {FIGURES / name}")
 
 
 if __name__ == "__main__":

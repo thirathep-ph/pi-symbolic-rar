@@ -138,18 +138,22 @@ def galaxy_cv(df: pd.DataFrame, n_folds: int = N_FOLDS, seed: int = SEED) -> dic
     }
 
 
-def ml_systematic(n_bins: int = N_BINS) -> dict:
-    """5x5 M/L grid; report the spread of alpha as a systematic, not noise."""
+def ml_systematic() -> dict:
+    """5x5 M/L grid; report the spread of alpha as a systematic, not noise.
+
+    Uses the same unbinned estimator as the headline. The binned estimator would
+    fold the binning systematic (measured separately) into this number.
+    """
     disk_vals = [0.3, 0.4, 0.47, 0.5, 0.6]
     bul_vals = [0.8, 0.9, 1.04, 1.2, 1.3]
     rows = []
     for md in disk_vals:
         for mb in bul_vals:
             d = load_pi(md, mb)
-            b = binned_fit(d["Pi2"].values, d["Pi1"].values, n_bins)
+            A, alpha, r2 = ols_log_space(np.log(d["Pi2"].values), np.log(d["Pi1"].values))
             rows.append(
-                {"ml_disk": md, "ml_bul": mb, "A": b["A"], "alpha": b["alpha"],
-                 "r2": b["r2"], "n_points": int(len(d))}
+                {"ml_disk": md, "ml_bul": mb, "A": A, "alpha": alpha,
+                 "r2": r2, "n_points": int(len(d))}
             )
     alphas = np.array([r["alpha"] for r in rows])
     return {

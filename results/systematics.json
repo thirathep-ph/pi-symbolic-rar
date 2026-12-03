@@ -191,14 +191,14 @@
         "ratio_to_stat": 7.9630299467117664
       },
       {
-        "source": "mass-to-light grid (5x5)",
-        "delta_alpha": 0.08772589579885301,
-        "ratio_to_stat": 6.017827294838904
-      },
-      {
         "source": "estimator weighting",
         "delta_alpha": 0.0810078186267468,
         "ratio_to_stat": 5.556980154926729
+      },
+      {
+        "source": "mass-to-light grid (5x5)",
+        "delta_alpha": 0.045513739321358326,
+        "ratio_to_stat": 3.122154755834752
       },
       {
         "source": "estimator level (rings -> centroid)",
@@ -211,7 +211,7 @@
         "ratio_to_stat": 1.5801442028953734
       }
     ],
-    "systematic_envelope_linear": 0.3378766014606054,
+    "systematic_envelope_linear": 0.29566444498311073,
     "max_single_systematic": {
       "source": "selection cut (1.0 -> 1.5)",
       "delta_alpha": 0.11608241664686772,
