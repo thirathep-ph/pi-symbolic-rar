@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use these results, cite this repository."
+title: "Pi-space radial acceleration relation: a systematic error budget"
+abstract: >-
+  A log-space fit of Pi1 = V_DM/V_bar against Pi2 = g_bar/a_0 for 3020 SPARC rings
+  in 175 galaxies, together with a quantified systematic error budget for the
+  slope. Selection cut, mass-to-light grid, estimator weighting, estimator level
+  and binning convention each shift the slope by more than the galaxy-level
+  bootstrap error.
+authors:
+  - family-names: "Phiankham"
+    given-names: "Thirathep N."
+    orcid: "https://orcid.org/0009-0008-2363-9989"
+version: 2.0.0
+date-released: "2026-12-03"
+license: MIT
+repository-code: "https://github.com/thirathep-ph/pi-symbolic-rar"
+keywords:
+  - radial acceleration relation
+  - SPARC
+  - dark matter
+  - symbolic regression
+  - reproducibility

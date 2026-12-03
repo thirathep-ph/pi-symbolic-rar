@@ -72,3 +72,7 @@ src_files.txt
 archive/
 plans/
 SUMMARY.md
+
+# local agent state
+.opencode/
+
